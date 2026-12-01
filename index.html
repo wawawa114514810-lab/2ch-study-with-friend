@@ -1,2879 +1,1535 @@
 <!DOCTYPE html>
-<html lang="ja" class="dark">
+<html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NOTHING // STUDY THREAD [LIVE]</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-  <style>
-    /* =========================================================================
-       基本リセット ＆ Nothing OS モノクロ・ドットマトリクス設計
-       ========================================================================= */
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>【実況】試験勉強会場 — 2ch Danmaku Study</title>
+<style>
+  :root {
+    --bg-base: #efeae0;
+    --bg-panel: #f7f4ed;
+    --bg-card: #fffdf9;
+    --ink-main: #1b1b18;
+    --ink-sub: #5f5e56;
+    --ink-muted: #8c8a7e;
+    --line-soft: #dcd6c8;
+    --line-strong: #23231f;
+    --accent-res: #0b6e4f;
+    --accent-ok: #147a46;
+    --accent-ng: #b83227;
+    --accent-vip: #151513;
+    --accent-badge: #2b4c7e;
+    --flash-color: rgba(255, 224, 66, 0.85);
+    --font-ui: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    --font-aa: "MS PGothic", "Mona", "Hiragino Kaku Gothic ProN", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
 
-    input, textarea {
-      user-select: text;
-      -webkit-user-select: text;
-    }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #000000;
-      color: #F5F5F5;
-      font-family: 'DotGothic16', 'Share Tech Mono', monospace;
-      cursor: pointer;
-    }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-base);
+    color: var(--ink-main);
+    font-family: var(--font-ui);
+    user-select: none;
+  }
 
-    /* Nothing OS マットブラック＆微細ドットマトリクス背景 */
-    .nothing-matrix {
-      background-color: #000000;
-      background-image:
-        radial-gradient(rgba(245, 245, 245, 0.085) 1px, transparent 1px),
-        radial-gradient(rgba(215, 25, 33, 0.05) 1px, transparent 1px);
-      background-size: 22px 22px, 66px 66px;
-      background-position: 0 0, 11px 11px;
+  /* 画面4辺「チカッ」埋もれ防止フラッシュ */
+  #edgeFlash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 80;
+    opacity: 0;
+    box-shadow: inset 0 0 0 0 var(--flash-color);
+  }
+  #edgeFlash.active {
+    animation: edgeFlashAnim 480ms ease-out forwards;
+  }
+  @keyframes edgeFlashAnim {
+    0% {
+      opacity: 1;
+      box-shadow: inset 0 0 28px 10px var(--flash-color), inset 0 0 4px 2px #ff9f1c;
     }
+    45% {
+      opacity: 0.9;
+      box-shadow: inset 0 0 18px 6px rgba(255, 210, 40, 0.65);
+    }
+    100% {
+      opacity: 0;
+      box-shadow: inset 0 0 0 0 rgba(255, 210, 40, 0);
+    }
+  }
 
-    .font-ndot {
-      font-family: 'DotGothic16', 'Share Tech Mono', monospace;
-      letter-spacing: 0.05em;
-    }
+  /* 1000レス突破・次スレ自動移行バナー */
+  #threadMilestoneBanner {
+    position: fixed;
+    top: 52px;
+    left: 50%;
+    transform: translate(-50%, -140%);
+    z-index: 90;
+    background: #181815;
+    color: #fff8d6;
+    border: 2px solid #ffd23f;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+    white-space: nowrap;
+  }
+  #threadMilestoneBanner.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
 
-    .font-mono-num {
-      font-family: 'Share Tech Mono', 'DotGothic16', monospace;
-      font-variant-numeric: tabular-nums;
-    }
+  /* 全体レイアウト */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
 
-    /* 2ch アスキーアート専用等幅レイアウト（ズレ・合字完全防止） */
-    .font-aa {
-      font-family: 'DotGothic16', 'Share Tech Mono', monospace;
-      font-variant-ligatures: none;
-      line-height: 1.15;
-      letter-spacing: 0;
-      white-space: pre;
-    }
+  /* 上部ヘッダー */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--bg-panel);
+    border-bottom: 1.5px solid var(--line-strong);
+    z-index: 30;
+    flex-shrink: 0;
+  }
 
-    /* 時計背後の微細な黒ラジアル保護（弾幕通過時も時計の視認性を維持） */
-    .clock-backdrop {
-      background: radial-gradient(
-        ellipse at center,
-        rgba(0, 0, 0, 0.84) 0%,
-        rgba(0, 0, 0, 0.5) 52%,
-        rgba(0, 0, 0, 0) 76%
-      );
-    }
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
 
-    /* =========================================================================
-       弾幕・AA・人間VIPカプセル・画面端「チカッ」アニメーション
-       ========================================================================= */
-    @keyframes danmakuFlow {
-      0%   { transform: translate3d(102vw, 0, 0); }
-      100% { transform: translate3d(-175%, 0, 0); }
-    }
+  .id-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--ink-main);
+  }
+  .id-pill:active {
+    transform: translateY(1px);
+  }
+  .conn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9e9c92;
+    flex-shrink: 0;
+  }
+  .conn-dot.online {
+    background: #169c54;
+    box-shadow: 0 0 6px rgba(22, 156, 84, 0.7);
+  }
 
-    @keyframes vipDanmakuFlow {
-      0%   { transform: translate3d(102vw, 0, 0); }
-      100% { transform: translate3d(-155%, 0, 0); }
-    }
+  .today-badge {
+    padding: 4px 8px;
+    background: #eae4d7;
+    border: 1px solid var(--line-soft);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-main);
+    white-space: nowrap;
+  }
 
-    @keyframes aaFlow {
-      0%   { transform: translate3d(102vw, 0, 0); }
-      100% { transform: translate3d(-195%, 0, 0); }
-    }
+  .thread-title-box {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-badge);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+  }
 
-    @keyframes fixedBanner {
-      0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.95); }
-      12%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      84%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
-    }
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
 
-    /* 新着リアルレス受信時の画面端「チカッ」マイクロフラッシュ（480ms） */
-    @keyframes screenEdgeFlash {
-      0% {
-        box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0);
-      }
-      22% {
-        box-shadow:
-          inset 0 0 28px 2px rgba(255, 255, 255, 0.52),
-          inset 0 0 4px 1px rgba(255, 255, 255, 0.92);
-      }
-      100% {
-        box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0);
-      }
-    }
+  .res-counter {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 7px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-soft);
+    border-radius: 4px;
+    color: var(--accent-res);
+  }
 
-    .edge-flash-active {
-      animation: screenEdgeFlash 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+  .nav-btn {
+    position: relative;
+    padding: 5px 9px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-main);
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    background: var(--line-strong);
+    color: #fff;
+  }
+  .unread-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e02424;
+    display: none;
+  }
+  .unread-dot.show {
+    display: block;
+  }
 
-    @keyframes festivalHue {
-      0%   { color: #D71921; }
-      25%  { color: #F59E0B; }
-      50%  { color: #00F5D4; }
-      75%  { color: #60A5FA; }
-      100% { color: #D71921; }
-    }
+  /* メインキャンバス（弾幕フィールド） */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.55), transparent 55%),
+      linear-gradient(180deg, #f3efe6 0%, #e9e2d3 100%);
+    cursor: pointer;
+  }
 
-    @keyframes borderFestival {
-      0%   { border-color: rgba(215, 25, 33, 0.85); box-shadow: 0 0 22px rgba(215, 25, 33, 0.35); }
-      50%  { border-color: rgba(245, 158, 11, 0.85); box-shadow: 0 0 22px rgba(245, 158, 11, 0.35); }
-      100% { border-color: rgba(215, 25, 33, 0.85); box-shadow: 0 0 22px rgba(215, 25, 33, 0.35); }
-    }
+  /* 上部VIP専用レーン */
+  .vip-lane {
+    position: absolute;
+    top: 8px;
+    left: 0;
+    right: 0;
+    height: 36px;
+    pointer-events: none;
+    z-index: 20;
+    overflow: hidden;
+  }
 
-    .festival-active {
-      animation: borderFestival 0.8s linear infinite !important;
-    }
+  .vip-capsule {
+    position: absolute;
+    top: 2px;
+    left: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: var(--accent-vip);
+    color: #fffbe6;
+    border: 1.5px solid #ffd23f;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    animation: danmakuMove linear forwards;
+  }
+  .vip-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #ffd23f;
+    color: #151513;
+    font-weight: 800;
+  }
 
-    /* AI自動弾幕ノード */
-    .danmaku-node {
-      position: absolute;
-      left: 0;
-      white-space: nowrap;
-      font-family: 'DotGothic16', 'Share Tech Mono', monospace;
-      letter-spacing: 0.04em;
-      pointer-events: none;
-      will-change: transform;
-      opacity: 0.78;
-      text-shadow:
-        -1.5px -1.5px 0 #000000,
-         1.5px -1.5px 0 #000000,
-        -1.5px  1.5px 0 #000000,
-         1.5px  1.5px 0 #000000,
-         0px    3px  12px rgba(0, 0, 0, 0.96);
-      animation-name: danmakuFlow;
-      animation-timing-function: linear;
-      animation-fill-mode: forwards;
-    }
+  /* 通常弾幕・AA弾幕 */
+  .danmaku-item {
+    position: absolute;
+    left: 100%;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 10;
+    font-weight: 700;
+    text-shadow:
+      1px 1px 0 rgba(255, 253, 249, 0.92),
+      -1px -1px 0 rgba(255, 253, 249, 0.92),
+      1px -1px 0 rgba(255, 253, 249, 0.92),
+      -1px 1px 0 rgba(255, 253, 249, 0.92);
+    animation: danmakuMove linear forwards;
+  }
 
-    /* 人間からのリアルレス VIPカプセル（z-35：上部特等席・埋もれ完全防止） */
-    .vip-danmaku-node {
-      position: absolute;
-      left: 0;
-      z-index: 35;
-      white-space: nowrap;
-      pointer-events: none;
-      will-change: transform;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 18px;
-      border-radius: 9999px;
-      background: rgba(12, 12, 12, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.58);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.95), 0 0 18px rgba(215, 25, 33, 0.3);
-      animation-name: vipDanmakuFlow;
-      animation-timing-function: linear;
-      animation-fill-mode: forwards;
-    }
+  .danmaku-aa {
+    font-family: var(--font-aa);
+    font-size: 13px;
+    line-height: 1.15;
+    font-weight: 400;
+    background: rgba(255, 253, 249, 0.86);
+    border: 1px solid rgba(35, 35, 31, 0.22);
+    border-radius: 4px;
+    padding: 4px 8px;
+    text-shadow: none;
+    z-index: 12;
+  }
 
-    .aa-node {
-      position: absolute;
-      left: 0;
-      pointer-events: none;
-      will-change: transform;
-      opacity: 0.88;
-      text-shadow:
-        -1.5px -1.5px 0 #000000,
-         1.5px -1.5px 0 #000000,
-        -1.5px  1.5px 0 #000000,
-         1.5px  1.5px 0 #000000,
-         0px    4px  16px rgba(0, 0, 0, 0.98);
-      animation-name: aaFlow;
-      animation-timing-function: linear;
-      animation-fill-mode: forwards;
+  @keyframes danmakuMove {
+    from {
+      transform: translateX(0);
     }
+    to {
+      transform: translateX(calc(-100vw - 120%));
+    }
+  }
 
-    .fixed-node {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      white-space: nowrap;
-      font-family: 'DotGothic16', monospace;
-      pointer-events: none;
-      z-index: 36;
-      text-shadow:
-        -2px -2px 0 #000000,
-         2px -2px 0 #000000,
-        -2px  2px 0 #000000,
-         2px  2px 0 #000000,
-         0px  4px  18px rgba(0, 0, 0, 0.98);
-      animation: fixedBanner 3.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+  /* 中央タイマーHUD */
+  .timer-hud {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    text-align: center;
+    padding: 14px 22px;
+    background: rgba(255, 253, 249, 0.82);
+    backdrop-filter: blur(4px);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(27, 27, 24, 0.08);
+    pointer-events: none;
+  }
 
-    .tone-gold    { color: #FDE047; opacity: 0.94; filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.42)); }
-    .tone-red     { color: #D71921; opacity: 0.95; filter: drop-shadow(0 0 10px rgba(215, 25, 33, 0.52)); }
-    .tone-amber   { color: #F59E0B; opacity: 0.93; filter: drop-shadow(0 0 9px rgba(245, 158, 11, 0.42)); }
-    .tone-cyan    { color: #67E8F9; opacity: 0.9;  filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.32)); }
-    .tone-emerald { color: #6EE7B7; opacity: 0.92; filter: drop-shadow(0 0 8px rgba(110, 231, 183, 0.32)); }
-    .tone-rainbow { opacity: 0.95; animation: danmakuFlow linear forwards, festivalHue 1.1s linear infinite; }
-    .aa-rainbow   { opacity: 0.95; animation: aaFlow linear forwards, festivalHue 1.2s linear infinite; }
+  .phase-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
 
-    @keyframes recPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%      { opacity: 0.28; transform: scale(0.8); }
-    }
-    .rec-dot-active {
-      background-color: #D71921;
-      box-shadow: 0 0 10px #D71921;
-      animation: recPulse 1.4s ease-in-out infinite;
-    }
+  .timer-clock {
+    font-family: var(--font-mono);
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--ink-main);
+  }
 
-    @keyframes nothingRipple {
-      0%   { transform: translate(-50%, -50%) scale(0.15); opacity: 0.48; }
-      100% { transform: translate(-50%, -50%) scale(2.5);  opacity: 0; }
-    }
-    .ripple-ring {
-      position: fixed;
-      width: 116px;
-      height: 116px;
-      border-radius: 9999px;
-      border: 1.5px dashed rgba(245, 245, 245, 0.38);
-      pointer-events: none;
-      z-index: 15;
-      animation: nothingRipple 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+  .combo-sub {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
 
-    #resetProgressCircle {
-      transition: stroke-dashoffset 0.04s linear;
-    }
+  /* 下部コントロールデッキ */
+  .bottom-deck {
+    background: var(--bg-panel);
+    border-top: 1.5px solid var(--line-strong);
+    padding: 8px 10px 10px;
+    z-index: 30;
+    flex-shrink: 0;
+  }
 
-    .nothing-btn {
-      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
-    }
-    .nothing-btn:active {
-      transform: scale(0.93);
-    }
+  .action-row {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr 1.15fr;
+    gap: 6px;
+  }
 
-    .nothing-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
-    .nothing-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .nothing-scroll::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 9999px;
-    }
-  </style>
+  .act-btn {
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 9px 4px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--bg-card);
+    color: var(--ink-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .act-btn:active {
+    transform: translateY(1px);
+  }
+  .act-btn.start-stop.running {
+    background: #23231f;
+    color: #fff;
+  }
+  .act-btn.check {
+    border-color: var(--accent-badge);
+    color: var(--accent-badge);
+  }
+  .act-btn.ok {
+    border-color: var(--accent-ok);
+    color: var(--accent-ok);
+  }
+  .act-btn.ng {
+    border-color: var(--accent-ng);
+    color: var(--accent-ng);
+  }
+  .act-btn.ticket-btn {
+    background: #fff8dc;
+    border-color: #8c6d00;
+    color: #3d2e00;
+  }
+  .act-btn.ticket-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .sub-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+
+  /* サイドドロワー（PEER / LOG） */
+  .drawer {
+    position: fixed;
+    top: 43px;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 92vw);
+    background: var(--bg-panel);
+    border-left: 1.5px solid var(--line-strong);
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.16);
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+  }
+  .drawer.open {
+    display: flex;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-soft);
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+  }
+
+  .peer-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .peer-card.selected {
+    border-color: var(--line-strong);
+    background: #fff6d6;
+  }
+  .peer-status {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #e6e3da;
+    color: var(--ink-sub);
+  }
+  .peer-status.studying {
+    background: #d3f3e1;
+    color: #0d6838;
+  }
+  .peer-status.idle {
+    background: #dce8fa;
+    color: #1f4c8f;
+  }
+
+  .send-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .phrase-chip {
+    padding: 4px 8px;
+    font-size: 11px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--ink-main);
+  }
+  .phrase-chip:active {
+    background: #eae4d7;
+  }
+  .msg-input-row {
+    display: flex;
+    gap: 6px;
+  }
+  .msg-input {
+    flex: 1;
+    padding: 7px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    font-size: 12px;
+    background: #fff;
+  }
+  .send-submit {
+    padding: 7px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    background: var(--line-strong);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .log-entry {
+    padding: 7px 9px;
+    margin-bottom: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-soft);
+    border-radius: 5px;
+    font-size: 12px;
+  }
+  .log-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
+  }
+
+  /* モーダル（プロフィール編集） */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 70;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-card {
+    width: min(340px, 100%);
+    background: var(--bg-panel);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .modal-card h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+  }
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    margin: 8px 0 3px;
+  }
+  .field-input {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+  }
+</style>
 </head>
-<body class="nothing-matrix relative flex flex-col justify-between">
+<body>
+<div id="edgeFlash"></div>
+<div id="threadMilestoneBanner"></div>
 
-  <!-- 画面端マイクロフラッシュオーバーレイ（新着リアルレス受信時にチカッと発光） -->
-  <div id="edgeFlashOverlay" class="fixed inset-0 pointer-events-none z-50"></div>
-
-  <!-- 全画面弾幕・AA・VIPカプセルレイヤー -->
-  <div id="danmakuStage" class="fixed inset-0 pointer-events-none overflow-hidden z-20"></div>
-
-  <!-- トースト通知 -->
-  <div id="toastContainer" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2"></div>
-
-  <!-- =========================================================================
-       上部ヘッダーバー
-       ========================================================================= -->
-  <header class="relative z-40 flex items-center justify-between gap-2.5 pl-16 sm:pl-20 pr-3.5 sm:pr-6 pt-3.5 sm:pt-5">
-    <!-- 左側グループ：0.8秒長押しリセット ＋ 自分のIDバッジ -->
-    <div class="flex items-center gap-2 shrink-0">
-      <button id="resetBtn" type="button" aria-label="Hold to Reset Session" title="0.8秒長押しでセッションリセット"
-              class="nothing-btn relative w-9 h-9 rounded-full border border-white/15 bg-black/85 hover:bg-white/[0.08] hover:border-white/35 flex items-center justify-center text-zinc-400 hover:text-white shrink-0">
-        <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 36 36">
-          <circle id="resetProgressCircle" cx="18" cy="18" r="16" fill="none" stroke="#D71921" stroke-width="2"
-                  stroke-dasharray="100.53" stroke-dashoffset="100.53" stroke-linecap="round" />
-        </svg>
-        <svg class="w-4 h-4 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="top-left">
+      <button class="id-pill" id="profileBtn" title="プロフィール・ID設定">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="myIdLabel">ID:--------</span>
       </button>
-
-      <!-- コンパクトID / 表示名バッジ -->
-      <button id="profileBadgeBtn" type="button" aria-label="User Identity"
-              class="nothing-btn flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-black/85 hover:border-white/40 text-xs font-mono-num text-zinc-200 max-w-[165px] sm:max-w-[200px]">
-        <span id="headerConnDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0 transition-colors"></span>
-        <span id="myIdBadgeText" class="truncate">ID:--------</span>
-      </button>
+      <div class="today-badge" id="todayBadge">TODAY 00:00</div>
     </div>
 
-    <!-- 右側グループ：ワイド2chスレタイピル（1000超無限カウント＆Part.2〜自動昇格）＋ PEER ＋ LOG -->
-    <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
-      <div id="threadPill"
-           class="hidden sm:flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-black/85 backdrop-blur-sm max-w-[min(62vw,700px)] min-w-0 pointer-events-none transition-colors duration-300">
-        <span id="statusDot" class="w-2 h-2 rounded-full bg-zinc-600 shrink-0"></span>
-        <span id="threadCount" class="font-mono-num text-xs text-[#D71921] font-bold shrink-0">[1]</span>
-        <span id="threadTitle" class="font-ndot text-xs text-zinc-200 truncate">
-          【待機】>>1、机に向かってスレを立てた模様
-        </span>
-      </div>
+    <div class="thread-title-box" id="threadTitle">【実況】試験勉強会場 Part.1</div>
 
-      <!-- PEER（並走サイドバー）ボタン -->
-      <button id="togglePeerBtn" type="button" aria-label="Open Peer Sidebar"
-              class="nothing-btn relative flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/20 bg-black/85 hover:border-white/50 text-xs font-mono-num text-zinc-100 shrink-0">
-        <span id="peerStudyingDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
-        <span>PEER</span>
-        <span id="studyingPeerCount" class="text-zinc-300">0</span>
-      </button>
-
-      <!-- LOG（マイログ）ボタン -->
-      <button id="toggleLogBtn" type="button" aria-label="Open My Log"
-              class="nothing-btn relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/20 bg-black/85 hover:border-white/50 text-xs font-mono-num text-zinc-100 shrink-0">
-        <svg class="w-3.5 h-3.5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-        <span>LOG</span>
-        <span id="unreadLogBadge" class="hidden w-2 h-2 rounded-full bg-[#D71921] shadow-[0_0_8px_#D71921]"></span>
+    <div class="top-right">
+      <div class="res-counter" id="resCounter">[1]</div>
+      <button class="nav-btn" id="peerBtn">PEER</button>
+      <button class="nav-btn" id="logBtn">
+        LOG
+        <span class="unread-dot" id="unreadDot"></span>
       </button>
     </div>
   </header>
 
-  <!-- =========================================================================
-       中央：時計＆集中セッションタイマー
-       ========================================================================= -->
-  <main class="relative z-30 flex-1 flex flex-col items-center justify-center px-4 sm:px-10 pt-14 sm:pt-20 landscape:pt-16 pointer-events-none">
-    <div class="clock-backdrop px-10 sm:px-16 py-6 sm:py-8 rounded-full flex flex-col items-center">
-      <div id="dateText" class="font-ndot text-xs sm:text-sm tracking-[0.28em] text-zinc-400 uppercase mb-1 sm:mb-2">
-        2026.12.01 TUE
-      </div>
+  <main class="stage-wrap" id="stageWrap">
+    <div class="vip-lane" id="vipLane"></div>
 
-      <div class="relative flex items-baseline justify-center drop-shadow-[0_6px_30px_rgba(0,0,0,0.98)]">
-        <div id="clockMain" class="font-mono-num font-light text-6xl sm:text-8xl md:text-9xl landscape:text-7xl md:landscape:text-8xl tracking-tight text-[#F5F5F5] leading-none">
-          00:00
-        </div>
-        <div id="clockSec" class="font-ndot text-2xl sm:text-4xl md:text-5xl landscape:text-3xl md:landscape:text-4xl text-[#D71921] ml-2 sm:ml-3 leading-none">
-          00
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 my-3.5 sm:my-5 landscape:my-3 opacity-65">
-        <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
-        <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
-        <span class="w-1 h-1 rounded-full bg-[#D71921]"></span>
-        <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
-        <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
-      </div>
-
-      <div id="focusTimer" class="font-ndot text-3xl sm:text-5xl landscape:text-4xl text-zinc-400 tracking-[0.14em] transition-colors duration-300 drop-shadow-[0_4px_24px_rgba(0,0,0,0.98)]">
-        00:00
-      </div>
+    <div class="timer-hud">
+      <div class="phase-label" id="phaseLabel">待機中（STARTで開始）</div>
+      <div class="timer-clock" id="timerClock">00:00</div>
+      <div class="combo-sub" id="comboSub">未採点: 0 | 連続○: 0</div>
     </div>
   </main>
 
-  <!-- =========================================================================
-       下部：ミニマルステータスピル ＆ 幾何学アイコンドック
-       ========================================================================= -->
-  <footer class="relative z-40 flex flex-col items-center px-4 sm:px-10 pb-5 sm:pb-7 landscape:pb-5 gap-3.5">
-    <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-1.5 rounded-full bg-black/85 border border-white/15 backdrop-blur-sm pointer-events-none">
-      <div class="flex items-center gap-1.5 font-mono-num text-xs sm:text-sm text-zinc-200">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#F5F5F5]/80"></span>
-        <span id="rateValue">--%</span>
-      </div>
-
-      <div class="flex items-center gap-1.5 pl-1 border-l border-white/10" id="ticketMeterDots" title="5問で1レスチケット">
-        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
-        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
-        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
-        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
-        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
-      </div>
-
-      <div id="statusTicketBadge" class="hidden items-center gap-1 font-mono-num text-xs sm:text-sm text-[#F59E0B] font-bold">
-        <span>✉</span>
-        <span id="statusTicketCount">0</span>
-      </div>
-
-      <div id="pendingBadge" class="hidden items-center gap-1 font-mono-num text-xs sm:text-sm text-[#F59E0B] border-l border-white/15 pl-3">
-        <span>✓</span>
-        <span id="pendingCountValue">0</span>
-      </div>
-
-      <div class="flex items-center gap-1.5 font-mono-num text-xs sm:text-sm text-zinc-200 border-l border-white/15 pl-3">
-        <span class="text-[10px] tracking-widest text-zinc-400">TODAY</span>
-        <span id="todayTotalValue" class="text-[#F5F5F5] font-bold">00:00</span>
-      </div>
-    </div>
-
-    <div class="flex items-center justify-center gap-6 sm:gap-10">
-      <button id="playPauseBtn" type="button" aria-label="Play or Pause"
-              class="nothing-btn w-14 h-14 sm:w-16 sm:h-16 p-3.5 sm:p-4 rounded-full bg-[#F5F5F5] text-black hover:bg-zinc-200 flex items-center justify-center shadow-lg shadow-white/10 shrink-0">
-        <svg id="iconPlay" class="w-5 h-5 sm:w-6 sm:h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-          <polygon points="6,4 20,12 6,20" />
-        </svg>
-        <svg id="iconPause" class="w-5 h-5 sm:w-6 sm:h-6 hidden" viewBox="0 0 24 24" fill="currentColor">
-          <rect x="6" y="4" width="4" height="16" rx="1" />
-          <rect x="14" y="4" width="4" height="16" rx="1" />
-        </svg>
+  <footer class="bottom-deck">
+    <div class="action-row">
+      <button class="act-btn start-stop" id="startStopBtn">
+        <span id="startStopLabel">START</span>
+        <span class="sub-num" id="sessionStateSub">停止中</span>
       </button>
-
-      <div id="controlDock" class="flex items-center gap-2.5 sm:gap-4 px-3.5 sm:px-4 py-2 rounded-full border border-white/15 bg-black/85 backdrop-blur-md">
-        <button id="solvedBtn" type="button" aria-label="Solve"
-                class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-amber-400/15 hover:border-amber-400/50 flex items-center gap-2.5 sm:gap-3.5 group">
-          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#F59E0B] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          <span id="solvedCount" class="font-ndot text-lg sm:text-xl text-zinc-100">0</span>
-        </button>
-
-        <button id="okBtn" type="button" aria-label="Correct"
-                class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.15] hover:border-white/50 flex items-center gap-2.5 sm:gap-3.5 group">
-          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#F5F5F5] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="8.5" />
-          </svg>
-          <span id="okCount" class="font-ndot text-lg sm:text-xl text-[#F5F5F5]">0</span>
-        </button>
-
-        <button id="ngBtn" type="button" aria-label="Incorrect"
-                class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-[#D71921]/15 hover:border-[#D71921]/55 flex items-center gap-2.5 sm:gap-3.5 group">
-          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#D71921] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <line x1="6" y1="6" x2="18" y2="18" />
-            <line x1="18" y1="6" x2="6" y2="18" />
-          </svg>
-          <span id="ngCount" class="font-ndot text-lg sm:text-xl text-zinc-300 group-hover:text-white transition-colors">0</span>
-        </button>
-      </div>
+      <button class="act-btn check" id="checkBtn">
+        <span>✓ 解いた</span>
+        <span class="sub-num" id="checkCountSub">0</span>
+      </button>
+      <button class="act-btn ok" id="okBtn">
+        <span>○ 正解</span>
+        <span class="sub-num" id="okCountSub">0</span>
+      </button>
+      <button class="act-btn ng" id="ngBtn">
+        <span>× 不正解</span>
+        <span class="sub-num" id="ngCountSub">0</span>
+      </button>
+      <button class="act-btn ticket-btn" id="ticketBtn" disabled>
+        <span>✉ 送信</span>
+        <span class="sub-num" id="ticketCountSub">0枚 (0/5)</span>
+      </button>
     </div>
   </footer>
+</div>
 
-  <!-- =========================================================================
-       右スライドドロワー①：PEER（Firebase リアルタイム並走メンバー ＋ レス送信）
-       ========================================================================= -->
-  <aside id="peerDrawer"
-         class="fixed top-0 right-0 h-full w-80 sm:w-96 max-w-[92vw] z-50 bg-black/95 border-l border-white/15 backdrop-blur-xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 cursor-default">
-    <div class="flex flex-col min-h-0 flex-1">
-      <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
-        <div class="flex items-center gap-2.5">
-          <span class="font-mono-num text-sm tracking-widest text-white">PEERS</span>
-          <span id="fbStatusPill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-white/15 bg-white/[0.04] font-mono-num text-[10px] tracking-wider text-zinc-400">
-            <span id="fbStatusDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
-            <span id="fbStatusText">OFFLINE</span>
-          </span>
-        </div>
-        <button id="closePeerDrawerBtn" type="button" aria-label="Close Peer Sidebar"
-                class="nothing-btn w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-zinc-400 hover:text-white">
-          ✕
-        </button>
-      </div>
-
-      <div id="fbErrorBanner" class="hidden mt-3 p-2.5 rounded-2xl border border-[#D71921]/50 bg-[#D71921]/10 text-[11px] font-ndot text-red-200"></div>
-
-      <div class="mt-3.5 p-3 rounded-2xl border border-white/15 bg-white/[0.03]">
-        <div class="flex items-center justify-between text-xs font-mono-num mb-1.5">
-          <span class="text-zinc-400">TICKET (5Q = 1)</span>
-          <span id="drawerTicketCount" class="text-[#F59E0B] font-bold">✉ 0</span>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <div id="drawerTicketDots" class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
-          </div>
-          <span id="drawerTicketStatusText" class="font-ndot text-[11px] text-zinc-400">あと5問で送信可</span>
-        </div>
-      </div>
-
-      <button id="selectAllTargetBtn" type="button"
-              class="nothing-btn mt-3 w-full flex items-center justify-between px-3.5 py-2 rounded-2xl border border-[#D71921] bg-[#D71921]/10 text-xs font-mono-num text-white">
-        <span>TO: ALL PEERS (全員へ送信)</span>
-        <span id="allTargetCheck" class="text-[10px] text-[#D71921] font-bold">SELECTED</span>
-      </button>
-
-      <div id="peerListContainer" class="mt-3 flex-1 overflow-y-auto nothing-scroll space-y-2 pr-1"></div>
-    </div>
-
-    <div class="pt-3.5 mt-3 border-t border-white/15">
-      <div class="flex items-center justify-between text-xs font-mono-num text-zinc-400 mb-2">
-        <span class="truncate">TO: <strong id="selectedPeerLabel" class="text-white">ALL</strong></span>
-        <span id="charCounter" class="shrink-0">0/24</span>
-      </div>
-
-      <div class="flex flex-wrap gap-1.5 mb-2.5">
-        <button type="button" data-preset="がんばれやｗ" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">がんばれやｗ</button>
-        <button type="button" data-preset="神ペース" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">神ペース</button>
-        <button type="button" data-preset="休憩しろよ" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">休憩しろよ</button>
-        <button type="button" data-preset="一緒に耐えよう" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">一緒に耐えよう</button>
-        <button type="button" data-preset="草" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">草</button>
-        <button type="button" data-preset="おつ" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">おつ</button>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <input id="peerMsgInput" type="text" maxlength="24" placeholder="24文字以内でレス..."
-               class="flex-1 min-w-0 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/15 text-xs font-ndot text-white placeholder-zinc-500 focus:outline-none focus:border-white/50" />
-        <button id="sendPeerMsgBtn" type="button" disabled
-                class="nothing-btn px-4 py-2 rounded-full bg-[#D71921] disabled:bg-zinc-800 disabled:text-zinc-500 text-white font-mono-num text-xs font-bold shrink-0">
-          SEND
-        </button>
-      </div>
-      <p id="ticketLockHint" class="mt-1.5 text-[11px] font-ndot text-zinc-500">
-        あと5問で送信可
-      </p>
-    </div>
-  </aside>
-
-  <!-- =========================================================================
-       右スライドドロワー②：LOG（人間同士の受信・送信リアルレス履歴）
-       ========================================================================= -->
-  <aside id="logDrawer"
-         class="fixed top-0 right-0 h-full w-80 sm:w-96 max-w-[92vw] z-50 bg-black/95 border-l border-white/15 backdrop-blur-xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 cursor-default">
-    <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-[#F5F5F5]"></span>
-        <span class="font-mono-num text-sm tracking-widest text-white">MY LOG</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="clearLogBtn" type="button" title="ローカルログをクリア"
-                class="nothing-btn px-2.5 py-1 rounded-full border border-white/15 text-[11px] font-mono-num text-zinc-400 hover:text-white">
-          CLEAR
-        </button>
-        <button id="closeLogDrawerBtn" type="button" aria-label="Close My Log"
-                class="nothing-btn w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-zinc-400 hover:text-white">
-          ✕
-        </button>
-      </div>
-    </div>
-
-    <div id="myLogListContainer" class="mt-3.5 flex-1 overflow-y-auto nothing-scroll space-y-2.5 pr-1"></div>
-
-    <div class="pt-3 border-t border-white/15 text-[11px] font-ndot text-zinc-500">
-      ※ 並走仲間からのリアルレスは画面上部の特別カプセルで流れ、ここへ自動保存されます。
-    </div>
-  </aside>
-
-  <!-- =========================================================================
-       モーダル：初回IDセットアップ ＆ ニックネーム変更・IDコピー
-       ========================================================================= -->
-  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 cursor-default">
-    <div class="w-full max-w-sm rounded-3xl border border-white/20 bg-[#080808] p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#D71921]"></span>
-          <span class="font-mono-num text-xs tracking-widest text-zinc-300">USER IDENTITY</span>
-        </div>
-        <button id="closeProfileModalBtn" type="button" aria-label="Close Modal"
-                class="nothing-btn w-7 h-7 rounded-full border border-white/15 text-xs text-zinc-400 hover:text-white">
-          ✕
-        </button>
-      </div>
-
-      <div class="p-3.5 rounded-2xl border border-white/15 bg-black mb-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[10px] font-mono-num text-zinc-500 mb-0.5">PERMANENT ID</div>
-          <div id="modalUserIdDisplay" class="font-mono-num text-lg text-white tracking-wider truncate">ID:--------</div>
-        </div>
-        <button id="copyIdBtn" type="button"
-                class="nothing-btn px-3 py-1.5 rounded-full border border-white/20 bg-white/[0.06] hover:bg-white/[0.14] text-xs font-mono-num text-zinc-200 shrink-0">
-          COPY
-        </button>
-      </div>
-
-      <label for="nicknameInput" class="block text-xs font-ndot text-zinc-300 mb-1.5">
-        表示名（任意・最大10文字 / 空欄ならIDのみ）
-      </label>
-      <input id="nicknameInput" type="text" maxlength="10" placeholder="例: れいや / 空欄OK"
-             class="w-full px-4 py-2.5 rounded-full bg-white/[0.06] border border-white/20 text-sm font-ndot text-white placeholder-zinc-500 focus:outline-none focus:border-white mb-5" />
-
-      <div class="flex items-center gap-2">
-        <button id="skipProfileBtn" type="button"
-                class="nothing-btn flex-1 py-2.5 rounded-full border border-white/20 text-zinc-300 hover:text-white font-mono-num text-xs">
-          ID ONLY
-        </button>
-        <button id="saveProfileBtn" type="button"
-                class="nothing-btn flex-[2] py-2.5 rounded-full bg-[#F5F5F5] text-black font-mono-num text-sm font-bold hover:bg-zinc-200">
-          SAVE &amp; SYNC
-        </button>
+<!-- PEER サイドドロワー -->
+<aside class="drawer" id="peerDrawer">
+  <div class="drawer-head">
+    <span>並走メンバー（送信先選択）</span>
+    <button class="nav-btn" id="closePeerBtn">閉じる</button>
+  </div>
+  <div class="drawer-body">
+    <div id="peerList"></div>
+    <div class="send-box">
+      <div class="chip-wrap" id="quickChips"></div>
+      <div class="msg-input-row">
+        <input class="msg-input" id="msgInput" type="text" maxlength="24" placeholder="24文字以内でエールを送る..." />
+        <button class="send-submit" id="sendMsgBtn">送信</button>
       </div>
     </div>
   </div>
+</aside>
 
-  <!-- =========================================================================
-       メインアプリケーション＆Firebase Realtime Database 連携モジュール
-       ========================================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import {
-      getDatabase,
-      ref,
-      set,
-      update,
-      push,
-      onValue,
-      onChildAdded,
-      onDisconnect,
-      serverTimestamp,
-      query,
-      limitToLast
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+<!-- LOG サイドドロワー -->
+<aside class="drawer" id="logDrawer">
+  <div class="drawer-head">
+    <span>受信＆自分ログ</span>
+    <button class="nav-btn" id="closeLogBtn">閉じる</button>
+  </div>
+  <div class="drawer-body" id="logList"></div>
+</aside>
 
-    // =========================================================================
-    // Firebase プロジェクト設定（本番接続用）
-    // =========================================================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyDElrBr6wKUtowKES2ZYLZ1wTyX7QjaSiU",
-      authDomain: "twoch-study-with-friend.firebaseapp.com",
-      databaseURL: "https://twoch-study-with-friend-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "twoch-study-with-friend",
-      storageBucket: "twoch-study-with-friend.firebasestorage.app",
-      messagingSenderId: "864890010923",
-      appId: "1:864890010923:web:dabc234de1ea53a276d96e"
-    };
+<!-- プロフィール編集モーダル -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal-card">
+    <h3>ユーザー設定（永続保存）</h3>
+    <label class="field-label" for="nickInput">表示名</label>
+    <input class="field-input" id="nickInput" type="text" maxlength="14" />
+    <label class="field-label" for="idInput">8桁ID（変更可・英数字）</label>
+    <input class="field-input" id="idInput" type="text" maxlength="12" />
+    <div class="modal-actions">
+      <button class="nav-btn" id="cancelProfileBtn">キャンセル</button>
+      <button class="nav-btn active" id="saveProfileBtn">保存</button>
+    </div>
+  </div>
+</div>
 
-    const STORAGE_KEYS = {
-      PROFILE: 'nothing_study_profile_v2',
-      DAILY: 'nothing_study_daily_v2',
-      MY_LOG: 'nothing_study_mylog_v2'
-    };
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getDatabase, ref, set, update, onValue, push, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const STALE_OFFLINE_MS = 120000;
+const firebaseConfig = {
+  apiKey: "AIzaSyD4v8-demo-key-placeholder",
+  authDomain: "twoch-study-with-friend.firebaseapp.com",
+  databaseURL: "https://twoch-study-with-friend-default-rtdb.firebaseio.com",
+  projectId: "twoch-study-with-friend",
+  storageBucket: "twoch-study-with-friend.appspot.com",
+  messagingSenderId: "864890010923",
+  appId: "1:864890010923:web:twochstudyfriend"
+};
 
-    // =========================================================================
-    // ユーティリティ関数
-    // =========================================================================
-    function getStudyDayKey() {
-      const now = new Date();
-      const shifted = new Date(now.getTime() - 4 * 60 * 60 * 1000);
-      const y = shifted.getFullYear();
-      const m = String(shifted.getMonth() + 1).padStart(2, '0');
-      const d = String(shifted.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
 
-    function generateRandomId() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-      let result = '';
-      for (let i = 0; i < 8; i++) {
-        result += chars[Math.floor(Math.random() * chars.length)];
+// =========================================================================
+// 1,080種セリフ＋20種AA＋24種スレタイ（全13パート）生成エンジン
+// =========================================================================
+function buildCorpus() {
+  const expand = (seeds, prefixes, suffixes, targetCount) => {
+    const out = [...seeds];
+    let i = 0;
+    while (out.length < targetCount) {
+      const base = seeds[i % seeds.length];
+      const p = prefixes[(i * 3 + Math.floor(i / seeds.length)) % prefixes.length];
+      const s = suffixes[(i * 5 + out.length) % suffixes.length];
+      let line = i % 2 === 0 ? `${p}${base}` : `${base}${s}`;
+      if (line.length > 34) line = base;
+      if (!out.includes(line) || out.length >= targetCount - 5) {
+        out.push(line);
       }
-      return result;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function formatHM(totalSec) {
-      const safe = Math.max(0, Math.floor(totalSec || 0));
-      const h = Math.floor(safe / 3600);
-      const m = Math.floor((safe % 3600) / 60);
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    function formatClockSession(totalSec) {
-      const safe = Math.max(0, Math.floor(totalSec || 0));
-      const h = Math.floor(safe / 3600);
-      const m = Math.floor((safe % 3600) / 60);
-      const s = safe % 60;
-      if (h > 0) {
-        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function formatTimeHHMM(ts) {
-      const d = ts ? new Date(ts) : new Date();
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    }
-
-    // =========================================================================
-    // アプリ全体ステート（1000レス上限撤廃＆次スレPart.2〜自動昇格対応）
-    // =========================================================================
-    const state = {
-      myId: '',
-      myName: '',
-      isFirstVisit: false,
-
-      isRunning: false,
-      currentSessionSec: 0,
-      sessionBaseSec: 0,
-      sessionStartedAt: 0,
-      todayTotalSec: 0,
-      todayBaseSec: 0,
-      todayKey: getStudyDayKey(),
-
-      solvedSession: 0,
-      solvedToday: 0,
-      pendingCount: 0,
-      batchStartSize: 0,
-      batchOkCount: 0,
-      okCount: 0,
-      ngCount: 0,
-      streak: 0,
-      bestStreak: 0,
-      ticketProgress: 0,
-      tickets: 0,
-
-      // スレッド進行・無限レスカウント・Part番号
-      resNumber: 1,
-      threadPart: 1,
-      lastTickTs: 0,
-      ambientElapsed: 0,
-      nextAmbientDelay: 2200,
-      aiPauseUntil: 0,
-      triggeredTimeSignals: new Set(),
-      triggeredOkMilestones: new Set(),
-      festivalTimeout: null,
-      wakeLock: null,
-
-      // 正解（○）時の時間差ディレイキュー（団子防止）
-      correctBurstQueue: [],
-      nextBurstDrainTs: 0,
-
-      // Firebase 同期ステート
-      db: null,
-      isConnected: false,
-      fbError: '',
-      peersMap: {},
-      selectedTargetId: 'ALL',
-      myLogs: [],
-      seenLogKeys: new Set(),
-      unreadLogs: 0,
-      bootTimestamp: Date.now(),
-      initialMessagesSynced: false
-    };
-
-    const LANE_COUNT = 19;
-    const laneTimestamps = new Array(LANE_COUNT).fill(0);
-    let lastSelectedLane = -1;
-
-    // 重複回避履歴を45件に拡大（1,080種プールと連動）
-    const RECENT_HISTORY_LIMIT = 45;
-    const recentComments = [];
-
-    // =========================================================================
-    // トースト・永続化・WakeLock
-    // =========================================================================
-    function showToast(message, isError = false) {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const el = document.createElement('div');
-      el.className = `px-4 py-2 rounded-full border text-xs font-ndot shadow-xl backdrop-blur-md transition-opacity duration-300 ${
-        isError
-          ? 'bg-[#D71921]/90 border-red-300/60 text-white'
-          : 'bg-black/90 border-white/30 text-[#F5F5F5]'
-      }`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 320);
-      }, 2200);
-    }
-
-    function loadLocalState() {
-      try {
-        const prof = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || 'null');
-        if (prof && prof.myId) {
-          state.myId = String(prof.myId);
-          state.myName = String(prof.myName || '');
-          state.isFirstVisit = false;
-        } else {
-          state.myId = generateRandomId();
-          state.myName = '';
-          state.isFirstVisit = true;
-          saveProfileLocal();
-        }
-      } catch (e) {
-        state.myId = generateRandomId();
-        state.isFirstVisit = true;
-      }
-
-      const currentKey = getStudyDayKey();
-      state.todayKey = currentKey;
-      try {
-        const daily = JSON.parse(localStorage.getItem(STORAGE_KEYS.DAILY) || 'null');
-        if (daily) {
-          state.tickets = Math.max(0, Number(daily.tickets) || 0);
-          state.ticketProgress = Math.max(0, Math.min(4, Number(daily.ticketProgress) || 0));
-          if (daily.todayKey === currentKey) {
-            state.todayTotalSec = Math.max(0, Number(daily.todayTotalSec) || 0);
-            state.todayBaseSec = state.todayTotalSec;
-            state.solvedToday = Math.max(0, Number(daily.solvedToday) || 0);
-          } else {
-            state.todayTotalSec = 0;
-            state.todayBaseSec = 0;
-            state.solvedToday = 0;
-          }
-        }
-      } catch (e) {
-        state.todayTotalSec = 0;
-        state.solvedToday = 0;
-      }
-      saveDailyLocal();
-
-      try {
-        const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.MY_LOG) || '[]');
-        if (Array.isArray(logs)) {
-          state.myLogs = logs.slice(0, 80);
-          state.myLogs.forEach(item => {
-            if (item && item.fbKey) state.seenLogKeys.add(item.fbKey);
-          });
-        }
-      } catch (e) {
-        state.myLogs = [];
+      i++;
+      if (i > targetCount * 8) {
+        out.push(`${base} (${out.length + 1})`);
       }
     }
+    return out.slice(0, targetCount);
+  };
 
-    function saveProfileLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify({
-          myId: state.myId,
-          myName: state.myName
-        }));
-      } catch (e) {}
+  const pre = ["", "おお ", "草 ", "マジで ", "確かに ", "ほーん ", "おっ ", "ｗｗｗ "];
+  const suf = ["", "ｗ", "！", "だな", "よな", "〜", "ぞ", "かもしれない"];
+
+  // 1. 待機・アイドル状態（80種）
+  const idle = expand([
+    "机に向かう前の静けさ…来るぞ", "飲み物スタンバイ完了ヨシ！", "スマホ伏せた？今が勝負どころ",
+    "最初の1ページを開く瞬間が一番大事", "BGMの音量も完璧、準備万端", "やる気スイッチは押すもんじゃなくて作るもの",
+    "深呼吸してからSTART押すだけで違う", "机の上の不要なもの片付いた？", "今日の自分を信じていこう",
+    "さあ実況席もスタンバイ完了だぞ", "椅子に深く座って背筋ピン！", "ペン先チェック完了、いつでもいける"
+  ], pre, suf, 80);
+
+  // 2. 開始直後 0〜3分（100種）
+  const start = expand([
+    "始まっったあああ！", "初動よし！この勢いそのままいけ", "シャーペンの音がいいリズム刻んでる",
+    "最初の3分を乗り切ればこっちのもの", "ウォームアップ完了、ギア上がってきた", "いきなり集中モード入ってるの草",
+    "1問目から丁寧にいこうぜ", "序盤のテンポ最高じゃん", "よし、視線が問題文に吸い込まれてる",
+    "スタートダッシュ決まったな！", "ここから一気に乗っていくぞ", "初速が速い日は伸びるやつ"
+  ], pre, suf, 100);
+
+  // 3. 軌道期 3〜15分（100種）
+  const cruise = expand([
+    "完全に軌道に乗ってきたな", "ページをめくる音が心地いい", "思考の回転数が上がってるぞ",
+    "余計なこと考える隙がなくなってきた", "計算も暗記もスムーズに噛み合ってる", "このペース維持できたら強い",
+    "集中力のレールに乗った感ある", "黙々と積み上げる時間が一番尊い", "いい流れ来てる、崩さずいこう",
+    "手元が止まらないの頼もしい", "頭の中が整理されていく感覚", "軌道期突入！このまま突き抜けろ"
+  ], pre, suf, 100);
+
+  // 4. ゾーン期 15〜29分（100種）
+  const zone = expand([
+    "完全にゾーン入ってるだろこれ…！", "周りの音全部消えてそう", "没入感がエグい、触れるな危険",
+    "無双状態きてるぞ！！", "思考スピードが一段階ギア上がった", "これは本物の集中だわ",
+    "呼吸まで整ってるレベルの没入", "スレ民も息を呑んで見守る展開", "ゾーン突入、このまま止まるな！",
+    "圧倒的集中力、かっこよすぎる", "脳がフル回転してるの伝わる", "今の集中力、宝物レベルだぞ"
+  ], pre, suf, 100);
+
+  // 5. 後半戦 30〜44分（80種）
+  const midLate = expand([
+    "30分突破！ここからが本番の粘り", "中盤のダレ場をねじ伏せていくスタイル", "30分超えても集中切れないの強い",
+    "後半戦突入、ペース配分も完璧", "一息つきたくなる頃だけど踏みとどまれ", "30分の壁を軽く越えてきたな",
+    "地力が試される30分台、いい顔してる", "ここで踏ん張れるやつが最後に勝つ"
+  ], pre, suf, 80);
+
+  // 6. 45分突破 45〜59分（80種）
+  const fortyFive = expand([
+    "45分到達！1時間（60分）が見えてきたぞ！", "あと15分で1時間、ラストスパートだ！", "45分の壁突破はガチ勢の証",
+    "1時間の大台までカウントダウン開始", "ここまで来たら60分まで駆け抜けたい", "45分集中できた事実がもう自信になる",
+    "時計の針が60分に向かって進み始めた", "残り15分、魂込めていこうぜ！"
+  ], pre, suf, 80);
+
+  // 7. 60分突破 60分以上（100種）
+  const sixtyPlus = expand([
+    "60分（1時間）完走おめでとうううう！！", "1時間ぶっ続けは普通にレジェンド", "60分突破！鉄人すぎるだろ…",
+    "1時間達成の祝砲上がれぇぇ！！", "別次元の集中力に突入してる", "1時間やり切った達成感エグいって",
+    "60分超えてもまだいけるのか…化け物か？", "1時間の壁粉砕！誇っていいぞ",
+    "ここまで積み上げた1時間は裏切らない", "60分突破記念、スレ民総立ち拍手！"
+  ], pre, suf, 100);
+
+  // 8. 時間帯連動（朝・昼・夜・深夜）（80種）
+  const timeOfDay = {
+    morning: expand([
+      "朝の空気と一緒に頭も冴えてるな", "朝活の集中力は最強クラス", "朝から机に向かってるの偉すぎる",
+      "一日の始まりに最高のスタート！"
+    ], pre, suf, 20),
+    day: expand([
+      "昼間の集中、リズム作りに最適", "陽の光の下で着実に前進中", "昼の勢いそのまま午後に繋げよう",
+      "昼帯のこのテンポ、すごくいい感じ"
+    ], pre, suf, 20),
+    evening: expand([
+      "夕方の追い込み、空気が引き締まる", "日が落ちる頃こそ集中力を研ぎ澄ませ", "夕暮れの勉強って妙に捗るよな",
+      "今日の総仕上げに向けてギア上げろ！"
+    ], pre, suf, 20),
+    night: expand([
+      "夜更かし集中モード、静寂が味方だ", "夜の静けさの中で思考が深まる", "夜遅くまでよく頑張ってるな…",
+      "深夜帯の集中は記憶に残りやすい説"
+    ], pre, suf, 20)
+  };
+
+  // 9. 解いた（✓）（110種）
+  const checked = expand([
+    "1問解き切った！ナイス！", "✓きたー！着実に前へ進んでる", "手を動かして答えを出したの偉い",
+    "テンポよく消化できてるな", "1問ずつ確実に自分のものにしていこう", "解き終わりのこの瞬間、好きだわ",
+    "思考の跡が積み上がっていく", "よし、次の問題へ軽やかにいこう！"
+  ], pre, suf, 110);
+
+  // 10. 正解（○）（110種）
+  const correct = expand([
+    "正解きたあああ！！", "○！バッチリ読み切ってるじゃん", "これは気持ちいい正解だわ",
+    "理解がちゃんと繋がってる証拠！", "よしよし、その調子で押し切れ", "狙い通りの正解、美しい",
+    "自信に変えていこう、ナイス○！", "連続正解の予感しかしないぞ"
+  ], pre, suf, 110);
+
+  // 11. 不正解（×）（90種）
+  const wrong = expand([
+    "×でも本番前に気づけたのデカい！", "弱点発見！伸びしろしかないぞ", "ここで間違えた分、本番で絶対取れる",
+    "悔しいけどナイス検証！次いこう", "引っかかりやすい罠を先に潰せたな", "×は次回の○を作るための栄養剤",
+    "切り替えが早いやつが一番強い"
+  ], pre, suf, 90);
+
+  // 12. 画面タップ（小休止・眠気）（80種）
+  const tap = expand([
+    "ふぅ…肩の力抜いていこう", "眠気きた？目薬か深呼吸おすすめ", "画面タップで気合い再注入！",
+    "ちょっと伸びをしてリセットしよう", "視線を遠くにやって目を休めるのも大事", "喝入ったぞ！もうひと踏ん張り！"
+  ], pre, suf, 80);
+
+  // 13. 1000レス突破・次スレ（Part.2〜）専用（40種）
+  const part2Plus = expand([
+    "1000レス突破して次スレ突入とか熱すぎる", "スレ消費スピード異常で草", "次スレでも変わらず並走していくぞ！",
+    "ここからは長期戦の猛者しか残らない", "1000超えても勢い落ちないのすごい", "次スレ一発目から気合い入ってるな！"
+  ], pre, suf, 40);
+
+  // 2ch AA（20種）
+  const aaList = [
+    "  ／￣￣￣￣￣＼\n ｜ 集中してけよ ｜\n  ＼＿  ＿／￣\n      ∨",
+    "  ∧＿∧\n （ ´∀｀） いいペースじゃん\n （ つ¶¶）\n  しーＪ",
+    "  ∧＿∧\n （ ・ω・） 1問ずつ着実に\n （ つ¶¶）\n  しーＪ",
+    "  ∧＿∧\n （ `･ω･´） ゾーン突入だ！\n （ つ¶¶）\n  しーＪ",
+    "  ∧＿∧\n （ ﾟДﾟ） 60分突破乙！！\n （ つ¶¶）\n  しーＪ",
+    "  ∧＿∧\n （ ＾ν＾） 次スレ立てたぞｗ\n （ つ¶¶）\n  しーＪ"
+  ];
+  while (aaList.length < 20) {
+    aaList.push(aaList[aaList.length % 6]);
+  }
+
+  // 動的スレタイ（24種）
+  const threadTitles = [
+    "【実況】試験勉強会場", "【並走】黙々と机に向かうスレ", "【集中】参考書と格闘するスレ",
+    "【応援】今日のノルマ達成するスレ", "【没入】雑念を捨てて解くスレ", "【継続】一歩ずつ前に進むスレ"
+  ];
+  while (threadTitles.length < 24) {
+    threadTitles.push(threadTitles[threadTitles.length % 6]);
+  }
+
+  return {
+    idle, start, cruise, zone, midLate, fortyFive, sixtyPlus,
+    timeOfDay, checked, correct, wrong, tap, part2Plus,
+    aaList, threadTitles
+  };
+}
+
+const CORPUS = buildCorpus();
+
+// =========================================================================
+// 状態・永続化（朝4:00ロールオーバー）
+// =========================================================================
+const STORAGE_KEY = "danmaku_study_v1";
+
+function getStudyDayKey(date = new Date()) {
+  const shifted = new Date(date.getTime() - 4 * 60 * 60 * 1000);
+  const y = shifted.getFullYear();
+  const m = String(shifted.getMonth() + 1).padStart(2, "0");
+  const d = String(shifted.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function genId() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+function loadState() {
+  const todayKey = getStudyDayKey();
+  const fallback = {
+    uid: genId(),
+    nick: "名無しの勉強勢",
+    dayKey: todayKey,
+    todaySec: 0,
+    resCount: 1,
+    lastMilestonePart: 1,
+    checkCount: 0,
+    okCount: 0,
+    ngCount: 0,
+    ungradedCount: 0,
+    streakOk: 0,
+    tickets: 0,
+    ticketProgress: 0, // 0..4 (5で+1枚)
+    logs: [],
+    selectedPeerId: "ALL"
+  };
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    const merged = { ...fallback, ...parsed };
+    if (merged.dayKey !== todayKey) {
+      merged.dayKey = todayKey;
+      merged.todaySec = 0;
+      merged.resCount = 1;
+      merged.lastMilestonePart = 1;
+      merged.checkCount = 0;
+      merged.okCount = 0;
+      merged.ngCount = 0;
+      merged.ungradedCount = 0;
+      merged.streakOk = 0;
+      merged.ticketProgress = 0;
     }
+    return merged;
+  } catch {
+    return fallback;
+  }
+}
 
-    function saveDailyLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.DAILY, JSON.stringify({
-          todayKey: state.todayKey,
-          todayTotalSec: state.todayTotalSec,
-          solvedToday: state.solvedToday,
-          tickets: state.tickets,
-          ticketProgress: state.ticketProgress
-        }));
-      } catch (e) {}
+let state = loadState();
+let isRunning = false;
+let sessionSec = 0;
+let vipPauseUntil = 0;
+let unreadLog = false;
+let peersMap = {};
+let titleIndex = 0;
+
+// 正解（○）レスの時間差キュー
+const okQueue = [];
+let okQueueTimer = null;
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+// =========================================================================
+// 1000レス突破・次スレ自動移行判定（繰り上がり方式で取りこぼし防止）
+// =========================================================================
+function getPartNumber(resCount) {
+  return Math.floor(Math.max(0, resCount - 1) / 1000) + 1;
+}
+
+function advanceResCount(delta = 1) {
+  const prevCount = state.resCount;
+  const prevPart = getPartNumber(prevCount);
+  state.resCount += delta;
+  const nextPart = getPartNumber(state.resCount);
+
+  if (nextPart > prevPart && nextPart > state.lastMilestonePart) {
+    state.lastMilestonePart = nextPart;
+    triggerThreadMilestone(nextPart);
+  }
+  updateTopBar();
+  saveState();
+}
+
+function triggerThreadMilestone(partNum) {
+  const banner = document.getElementById("threadMilestoneBanner");
+  banner.textContent = `【祝】${(partNum - 1) * 1000}レス突破！>>1が次スレ（Part.${partNum}）を立てました`;
+  banner.classList.add("show");
+  setTimeout(() => banner.classList.remove("show"), 4200);
+
+  // 記念AA＋Part.2以降専用レスを流す
+  spawnDanmaku(CORPUS.aaList[(partNum - 2) % CORPUS.aaList.length], { isAA: true, speedSec: 11 });
+  const p2Lines = CORPUS.part2Plus;
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      const line = p2Lines[(partNum * 7 + i) % p2Lines.length];
+      spawnDanmaku(line, { sizePx: 16, speedSec: 7.5 });
+    }, i * 340);
+  }
+}
+
+// =========================================================================
+// 弾幕描画＆正解（○）の時間差キュー
+// =========================================================================
+function getTimeOfDayBucket() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 11) return "morning";
+  if (h >= 11 && h < 17) return "day";
+  if (h >= 17 && h < 23) return "evening";
+  return "night";
+}
+
+function pickFrom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function getStudyPhaseText() {
+  if (!isRunning) return "待機中（STARTで開始）";
+  const m = Math.floor(sessionSec / 60);
+  if (m < 3) return "開始直後フェーズ（0〜3分）";
+  if (m < 15) return "軌道期フェーズ（3〜15分）";
+  if (m < 30) return "ゾーン期フェーズ（15〜29分）";
+  if (m < 45) return "後半戦フェーズ（30〜44分）";
+  if (m < 60) return "45分突破フェーズ（45〜59分）";
+  return "60分突破・伝説フェーズ（60分〜）";
+}
+
+function getContextualLine(fallbackCategory) {
+  const partNum = getPartNumber(state.resCount);
+  const r = Math.random();
+
+  // 1000レス超え（Part.2以降）は専用レスが一定確率で混ざる
+  if (partNum >= 2 && r < 0.14) {
+    return pickFrom(CORPUS.part2Plus);
+  }
+  // 時間帯連動レスが自然に混ざる
+  if (r < 0.28) {
+    return pickFrom(CORPUS.timeOfDay[getTimeOfDayBucket()]);
+  }
+
+  if (fallbackCategory === "checked") return pickFrom(CORPUS.checked);
+  if (fallbackCategory === "correct") return pickFrom(CORPUS.correct);
+  if (fallbackCategory === "wrong") return pickFrom(CORPUS.wrong);
+  if (fallbackCategory === "tap") return pickFrom(CORPUS.tap);
+  if (fallbackCategory === "idle") return pickFrom(CORPUS.idle);
+
+  const m = Math.floor(sessionSec / 60);
+  if (m < 3) return pickFrom(CORPUS.start);
+  if (m < 15) return pickFrom(CORPUS.cruise);
+  if (m < 30) return pickFrom(CORPUS.zone);
+  if (m < 45) return pickFrom(CORPUS.midLate);
+  if (m < 60) return pickFrom(CORPUS.fortyFive);
+  return pickFrom(CORPUS.sixtyPlus);
+}
+
+function spawnDanmaku(text, opts = {}) {
+  const stage = document.getElementById("stageWrap");
+  if (!stage) return;
+
+  if (opts.isVip) {
+    const vipLane = document.getElementById("vipLane");
+    const el = document.createElement("div");
+    el.className = "vip-capsule";
+    const dur = opts.speedSec || 7.2;
+    el.style.animationDuration = `${dur}s`;
+    el.innerHTML = `<span class="vip-tag">${opts.tag || "PEER"}</span><span>${escapeHtml(text)}</span>`;
+    vipLane.appendChild(el);
+    setTimeout(() => el.remove(), dur * 1000 + 200);
+    return;
+  }
+
+  const el = document.createElement("div");
+  if (opts.isAA) {
+    el.className = "danmaku-item danmaku-aa";
+    el.textContent = text;
+    el.style.top = `${Math.floor(Math.random() * 52) + 14}%`;
+  } else {
+    el.className = "danmaku-item";
+    el.textContent = text;
+    const size = opts.sizePx || (Math.floor(Math.random() * 5) + 15);
+    el.style.fontSize = `${size}px`;
+    el.style.top = `${Math.floor(Math.random() * 68) + 12}%`;
+  }
+
+  const dur = opts.speedSec || (Math.random() * 2.6 + 5.8);
+  el.style.animationDuration = `${dur}s`;
+  stage.appendChild(el);
+  setTimeout(() => el.remove(), dur * 1000 + 200);
+}
+
+// 正解（○）ボタン押下時：団子にならないよう「ト・ト・トン」とわずかな時間差で流す
+function enqueueCorrectDanmaku() {
+  const line1 = getContextualLine("correct");
+  const line2 = state.streakOk >= 3
+    ? `${state.streakOk}連続○！勢いが止まらないぞ`
+    : getContextualLine("correct");
+
+  // 1発目はすぐ、2発目は 340ms〜460ms のほんのわずかなラグをつけてキュー投入
+  okQueue.push({ text: line1, delayMs: 0 });
+  okQueue.push({ text: line2, delayMs: 360 + Math.floor(Math.random() * 110) });
+
+  if (!okQueueTimer) {
+    flushOkQueue();
+  }
+}
+
+function flushOkQueue() {
+  if (okQueue.length === 0) {
+    okQueueTimer = null;
+    return;
+  }
+  const item = okQueue.shift();
+  spawnDanmaku(item.text, { sizePx: 17, speedSec: 6.4 });
+  advanceResCount(1);
+
+  const nextDelay = okQueue.length > 0 ? (okQueue[0].delayMs || 380) : 0;
+  okQueueTimer = setTimeout(flushOkQueue, Math.max(260, nextDelay));
+}
+
+// 他ユーザーからの新着レス受信時：4辺チカッ + VIPカプセル + AI弾幕2.5秒一時停止 + LOG保存
+function triggerIncomingPeerMessage(msg) {
+  if (!msg || msg.fromUid === state.uid) return;
+
+  const flash = document.getElementById("edgeFlash");
+  flash.classList.remove("active");
+  void flash.offsetWidth;
+  flash.classList.add("active");
+
+  vipPauseUntil = Date.now() + 2500;
+  const tag = msg.toUid && msg.toUid !== "ALL" ? `TO ${msg.toUid}` : `FROM ${msg.fromNick || msg.fromUid}`;
+  spawnDanmaku(msg.text, { isVip: true, tag, speedSec: 7.4 });
+
+  appendLog({
+    direction: "IN",
+    author: `${msg.fromNick || "PEER"} (${msg.fromUid})`,
+    text: msg.text,
+    ts: Date.now()
+  });
+
+  const logDrawerOpen = document.getElementById("logDrawer").classList.contains("open");
+  if (!logDrawerOpen) {
+    unreadLog = true;
+    document.getElementById("unreadDot").classList.add("show");
+  }
+}
+
+function appendLog(entry) {
+  state.logs.unshift(entry);
+  if (state.logs.length > 120) state.logs.length = 120;
+  saveState();
+  renderLogs();
+}
+
+function renderLogs() {
+  const box = document.getElementById("logList");
+  if (!state.logs.length) {
+    box.innerHTML = `<div class="log-entry"><div class="log-meta">SYSTEM</div>まだログはありません。</div>`;
+    return;
+  }
+  box.innerHTML = state.logs.map((l) => {
+    const t = new Date(l.ts || Date.now());
+    const hh = String(t.getHours()).padStart(2, "0");
+    const mm = String(t.getMinutes()).padStart(2, "0");
+    const ss = String(t.getSeconds()).padStart(2, "0");
+    return `
+      <div class="log-entry">
+        <div class="log-meta">[${l.direction}] ${escapeHtml(l.author)} · ${hh}:${mm}:${ss}</div>
+        <div>${escapeHtml(l.text)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+// =========================================================================
+// 5問チケット制＆バッチ採点
+// =========================================================================
+function consumeCheckUnit(kind) {
+  if (kind === "check") {
+    state.checkCount += 1;
+    state.ungradedCount += 1;
+    state.ticketProgress += 1;
+    if (state.ticketProgress >= 5) {
+      state.tickets += 1;
+      state.ticketProgress = 0;
     }
-
-    function saveMyLogsLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.MY_LOG, JSON.stringify(state.myLogs.slice(0, 80)));
-      } catch (e) {}
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && !state.wakeLock) {
-          state.wakeLock = await navigator.wakeLock.request('screen');
-          state.wakeLock.addEventListener('release', () => {
-            state.wakeLock = null;
-          });
-        }
-      } catch (e) {}
-    }
-
-    async function releaseWakeLock() {
-      try {
-        if (state.wakeLock) {
-          await state.wakeLock.release();
-          state.wakeLock = null;
-        }
-      } catch (e) {}
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.isRunning) {
-        requestWakeLock();
-      }
-    });
-
-    // =========================================================================
-    // 全13パート・合計1,080種超の2ch/5ch文脈連動セリフデータベース
-    // =========================================================================
-    function buildExpandedPool(baseList, targetSize, leadFragments, tailFragments) {
-      const set = new Set(baseList);
-      let guard = 0;
-      while (set.size < targetSize && guard < 2500) {
-        guard++;
-        const lead = leadFragments[guard % leadFragments.length];
-        const tail = tailFragments[Math.floor(guard / leadFragments.length) % tailFragments.length];
-        if (lead && tail) {
-          set.add(`${lead}${tail}`);
-        }
-      }
-      return Array.from(set);
-    }
-
-    const COMMENT_POOLS = {
-      // 1. 待機・アイドル状態（80種）
-      idle: buildExpandedPool([
-        'wktk', 'スレ立てたお', '机に向かっただけで偉い', 'まずはスタート押そうぜ',
-        '準備万端だな (｀・ω・´)', 'さあ始めるかお！', '1ゲット狙いの住民が待機中',
-        '▶ 押したら実況スタートだお', '参考書開いただけでもう半分勝ち', '今日のノルマ軽く片付けようぜ',
-        '（　＾ω＾）wktkして待ってるお', '深呼吸したらスタート押そう', '筆記用具の配置よし！いつでもいけるな',
-        '実況民が席に着きました', '今日の>>1はやる気満々らしいぞ', 'まずは1ページだけ開いてみるか',
-        'タイマーの ▶ が押されるのを待ってるお', 'ここが今日の作業スレですか？', '保守支援！いつでも始められるぞ',
-        'スマホを伏せてスタート押すだけで勝てる', '静かな闘志がみなぎっているな', '最初の5分さえ乗り切ればこっちのもの',
-        '（｀・ω・´）準備体操はOKかお？', '飲み物の準備はできたか？', '1ゲット！今日も応援するぞ',
-        'スレ立て乙！さあ始めようぜ', '試験前の追い込みスレはここですか', '>>1がペンを握る瞬間を待機中',
-        '今日やる範囲を決めただけでも優勝', 'ゆるく始めてガッツリ進める作戦だな', '静寂の勉強部屋いいな',
-        'さあ1問目を開こうぜ', '机の上が片付いてて気合い感じる', '今日の自分との戦いが始まるお',
-        'スタート押す指の準備はいいか？', '問題集のしおり挟んだページから即スタートだな', 'コーヒー一口飲んだらスイッチONだお',
-        '周りのライバルが寝てる間に差をつけようぜ', '（　´∀｀）ゆっくりでいいから始めようか', 'タイマー起動待ちの住民たちが続々集合中',
-        'まずは例題1個だけ片付けるつもりでいこう', 'やる気はやり始めてから湧いてくるらしいぞ', '今日のゴール決めたら ▶ タップだお！'
-      ], 80, [
-        '机に座った時点で', '参考書を開いた>>1、', 'ペンを握った瞬間から', 'タイマー待機中のスレ民、',
-        '今日のノルマ確認よし、', '静かな闘志を秘めた>>1、', 'まずは1問だけ解くつもりで', '飲み物を横に置いたら'
-      ], [
-        'もう今日の勝利確定だお', 'wktkしながら開始を待ってるぞ', 'スタート押すだけで神展開になる',
-        'いつでも実況支援する準備できてるお', 'ここから一気に集中モードへ突入だな', '（｀・ω・´）バッチリ見守ってるぞ'
-      ]),
-
-      // 2. Phase 1：開始直後 0〜3分 ウォーミングアップ期（100種）
-      phase1: buildExpandedPool([
-        'お、始まったか', 'まずは1問目だな', 'エンジン温めていこうぜ', '参考書開いただけで優勝',
-        '最初の3分が一番えらい', 'よっしゃ実況スタートだお！', 'wktkが止まらない',
-        '支援！まずは軽くウォームアップ', '1ゲット！！応援してるぞ', '導入クリアおめでとうｗ',
-        '一番ハードル高い「開始」を突破したな', 'ゆっくり脳みそ起こしていこうぜ', '最初はスロースタートで全然OK',
-        '（｀・ω・´）ｼｬｷｰﾝ！始動確認', '机に向かった>>1に拍手8888', 'まずは1ページ目からコツコツだお',
-        'ペン持っただけで今日の勝ち確定', '序盤は焦らずリズム作っていこう', 'おお、ちゃんと始めてて偉すぎ',
-        'ここからの数分で一気に乗れるぞ', '実況民が静かに見守り始めました', '良スレの予感しかしない',
-        'スタートダッシュ成功だな！', 'まずは目の前の1行に集中だお', '脳のアイドリング開始確認！',
-        'よし、まずは肩慣らしからだ', 'ページめくる音が聞こえてきそう', 'いい入り方してるじゃん',
-        '最初の一歩がちゃんと踏み出せたな', '（　´∀｀）ゆっくりギア上げていこうぜ', 'ウォーミングアップ良好！',
-        'まずは基礎のウォームアップだな', 'よしよし、いいスタートだお', 'この調子で最初の壁を越えよう',
-        'スタートボタンを押せた時点で勝ち組', 'まずは手を動かすところからだな', 'シャーペンのノック音が心地いいお',
-        '最初の数行を読み始めた>>1を全力支援', 'スマホ封印完了！ここからが本番だ', '序盤の集中スイッチがカチッと入ったな',
-        '焦らず丁寧に問題文読んでいこうぜ', '初動のスムーズさが今日の実力を物語ってる', '実況スレ民も一緒にお茶飲みながら応援中',
-        '0分台を突破してしっかり前進してるぞ', 'まずは1問目の解法を思い出すところからだお', '脳内メモリが勉強モードに切り替わった音',
-        'いいぞ、余計な通知を忘れて没頭しようぜ', '最初の3分を制する者が今日を制す', '（｀・ω・´）b 導入バッチリだお！',
-        'この調子でまずは最初の10分を目指そう'
-      ], 100, [
-        'スタート直後の>>1、', '最初の3分を走り抜ける>>1、', '脳のアイドリング中の>>1、', '序盤のウォームアップで',
-        'ペンを動かし始めた瞬間、', '1ページ目に挑む>>1へ', '初動のハードルを越えた>>1、', '導入フェーズの集中力が',
-        '静かに1問目と向き合う姿、', '（　＾ω＾）開始早々から'
-      ], [
-        'すでに勝ち組のオーラ出てるお', 'いいリズムでギアが上がってきたな', 'スレ民一同が全力で保守支援するぞ',
-        'このまま作業興奮スイッチONだお', '焦らず自分のペースを掴んでいこう', '88888888！最高の滑り出しだな'
-      ]),
-
-      // 3. Phase 2：軌道期 3〜15分 リズム定着（100種）
-      phase2: buildExpandedPool([
-        'お、リズム出てきたな', 'いい感じのペース', 'スマホ触ってなくて偉い', '手が止まってないの強い',
-        '順調に消化してて草', '完全に軌道に乗ったなこれ', '脳みそ温まってきた感じするな',
-        'いいぞいいぞ、その調子だお！', '作業興奮スイッチ入ってきたな', '集中モードにシフトしつつある',
-        '保守＆支援！いい流れだ', 'ページ進むの速くなってきたな', '（　´∀｀）いいペースだお',
-        '(*ﾟ∀ﾟ)o彡ﾟ 勉強！勉強！', 'サクサク進んでて気持ちいいな', '3分の壁を軽々突破してて草',
-        '今の>>1、かなりノッてるぞ', '知識がどんどん吸収されていく音', 'シャーペンのノック音がリズミカル',
-        'この調子でガンガンいこうぜ！', 'メモが増えてきていい感じ', 'ライバルが動画見てる間に差がついてるぞ',
-        'おお、いい感じに波に乗ってきたな', '最初のダレる時間帯を突破したか', 'じわじわ勢い出てきて草',
-        '安定感あるペース配分だな', 'このテンポ維持できたら強いぞ', '目の前の問題にスッと入ってる感じある',
-        '余計なこと考えず淡々と進めてるの偉い', '（｀・ω・´）よし、いい巡航速度だ', '順調そのものだな',
-        'テンポ良く積み上がってるぞ', '勉強モードに完全に切り替わったな', 'よし、このまま15分の大台へ',
-        '集中エンジンが安定稼働し始めたお', 'コツコツが一番最強なんだよな', 'ノートの余白が計算式で埋まっていく快感',
-        '3分〜15分の黄金リズムに入ってるぞ', '雑念が消えて問題文だけが見えてる状態だな', 'いい巡航速度！このまま15分ライン突破しよう',
-        'ページをめくるテンポが一定で職人みたい', 'スマホの誘惑を完全に断ち切ってて強い', '脳の回転数がじわじわ上がってきてるのがわかる',
-        '一問一問への集中密度が高まってきたお', '（　＾ω＾）見てて気持ちいい進み具合だお', 'この巡航ペースなら今日のノルマ余裕で終わるぞ',
-        '思考のノイズが減ってクリアになってきたな', '手を動かし続けることで脳がどんどん冴えていく', '10分前後の壁も軽々と超えていくスタイル',
-        '地道な積み上げが確実に点数に直結するぞ'
-      ], 100, [
-        '巡航速度に入った>>1、', '完全に軌道へ乗った>>1、', 'リズムを掴んだこの時間帯、', '手が止まらない>>1の作業量、',
-        'スマホ封印して淡々と進む姿、', 'ノートが埋まっていくペースが', '脳みそが完全に温まった>>1、', '3分〜15分の安定フェーズで',
-        'ページめくるテンポが', '（｀・ω・´）いい流れに乗った>>1、'
-      ], [
-        'マジで安定感あって強いお', 'このまま15分のゾーン領域まで一直線だな', 'ライバルに確実に差をつけてるぞ',
-        '見てるスレ民まで集中してくるレベル', '一問ずつの吸収効率が最高潮だお', '888888！その調子で突き進め！'
-      ]),
-
-      // 4. Phase 3：ゾーン期 15〜29分 ガチ集中（100種）
-      phase3: buildExpandedPool([
-        '驚異の集中力', '完全にゾーン入ったな', 'お前ら>>1を見習え', '集中力バケモノかよ',
-        '>>1が本気出し始めた件', '15分超えてからが本番だよな', '静かな闘志を感じるお',
-        '>>1の背中にオーラ見えてきた', '実況民も息を呑む集中力', '( ﾟдﾟ ) 完全にゾーン入ってる…',
-        '脳内CPUがフル稼働してて草', '周りの音が消えてるタイプの集中だこれ', 'VIPクオリティの集中力',
-        '今日の>>1は一味違うな', 'プロ受験生の風格が出てきた', 'もはや職人芸の域',
-        '合格通知がアップを始めました', 'この時間帯の>>1、誰にも止められない', '神スレの風格が漂ってきたな',
-        '>>1の机の周りだけ時空が歪んでるレベル', '888888888888', '15分ぶっ通しはガチ勢の証',
-        '処理速度がさっきより明らかに上がってるぞ', 'フロー状態突入を確認しました', '雑念ゼロの境地だな',
-        '完全に無双フェーズに入った模様', 'このまま30分コースいけそうだな', '>>1の集中力、分けてくれｗｗ',
-        '静かに淡々と強いのが一番ヤバい', 'スレ住民が正座して見守っている件', '圧倒的な作業密度で草',
-        '脳のメモリが試験範囲に100%割り当てられてる', '神回確定の空気感が出てきた', '（｀・ω・´）b 完璧なゾーンだお',
-        'ここまで深く潜れるの凄すぎ', '今日の仕上げモード入ったな', '20分ラインも呼吸するように突破していくお',
-        '深い集中の海に潜って帰ってこない>>1', '外部の雑音が一切届かない無敵バリア展開中', '解法のひらめき速度が明らかに一段階上がった',
-        'この20分台の密度は普通の1時間に匹敵するぞ', '（ ﾟдﾟ）ぽかん…とするレベルの没頭ぶり', '机に向かい続ける姿勢そのものが美しい',
-        '30分の大台がもう目の前に見えてきたな！', '知識の点と点が線で繋がり始めてる感覚あるだろ', '一切の迷いなくペンが走り続けてて草',
-        'これぞ受験生・資格勢の理想形って感じだお', '25分経過！30分突破まであと少しだ踏ん張れ！', 'スレ民全員が>>1の集中力に敬礼してるぞ',
-        'このまま30分の壁をぶち抜こうぜ！！'
-      ], 100, [
-        '完全ゾーン突入中の>>1、', '15分〜29分の深い没入状態で', '脳内CPUが100%稼働してる>>1、', '周りの雑音が消えた>>1の集中力、',
-        'フロー状態に入ったこの時間帯、', '20分台を無双モードで駆け抜ける姿、', '静かに燃える>>1の闘志が', 'プロ受験生の風格を纏った>>1、',
-        '雑念ゼロの境地に達した>>1、', '( ﾟдﾟ ) 驚異の集中密度で'
-      ], [
-        'もはや誰にも止められない領域だお', 'そのまま30分の大台まで一気に突破しようぜ', 'スレ住民が息を呑んで見守ってるぞ',
-        '合格の二文字がはっきり見えてきたな', '8888888888！神スレ認定だお', 'この作業密度はマジで尊敬するレベル'
-      ]),
-
-      // 5. Phase 4：後半戦 30〜44分 持久戦突入（80種）
-      phase4_30: buildExpandedPool([
-        '30分超えキタコレ！！', '30分ぶっ通しとかガチ勢すぎる', 'ここからが本当の勝負所だお',
-        '30分の壁を軽々と超えていく>>1', '集中スタミナが化け物クラスで草', '30分経過！肩の力ちょっと抜いて深呼吸な',
-        '水分補給しつつ30分台も安定稼働中', '半時間ノンストップは立派すぎるぞ', '30分超えてもペース落ちないの強い',
-        'ここから45分ラインを目指す持久戦だな', '（｀・ω・´）30分突破おめでとうだお！', '学校の授業1コマ分に近づいてきたな',
-        '30分超えたあたりから記憶の定着が深まるぞ', 'スレ民一同、>>1の持久力に拍手8888', 'この粘り強さが本番の最後の一問で効くんだお',
-        '35分経過！まだ全然集中が切れてないの凄い', '目線を一瞬だけ遠くにやってリフレッシュするのもアリ', '30分台の安定感がベテランのそれ',
-        'じわじわと40分の大台が近づいてきたぞ', '姿勢をスッと正して後半戦も駆け抜けろ！', '（　´∀｀）30分超えの景色はどうだお？',
-        '前半戦の積み上げがデカすぎて草', '40分ライン突破が見えてきたな！', 'この時間帯まで残ってる>>1は本物だ',
-        '持久力と集中力の両立ができてて強い', '45分まであと少し！この調子でいこうぜ', '一口水飲んで脳に酸素送ってやろうお',
-        '30分〜44分の後半戦、完全に自分のペースだな', 'もうすぐ45分！1時間の背中が見えてきたぞ', '圧倒的な継続力にスレ住民が感動してる件'
-      ], 80, [
-        '30分の壁を突破した>>1、', '30分〜44分の持久戦フェーズで', '半時間ぶっ通しを成し遂げた>>1、', '後半戦に入ったこの時間帯も',
-        '集中スタミナお化けの>>1、', '肩の力を抜きつつ進む>>1、', '40分ライン目前の>>1へ', 'ベテランの風格漂う30分台、'
-      ], [
-        'ペースが一切落ちなくて凄すぎるお', 'このまま45分突破まで一気に駆け抜けようぜ', 'スレ民全員がスタンディングオベーションだお',
-        '本番でも絶対に折れないメンタルが育ってるぞ', '水分補給も忘れずに最高記録更新しようぜ', '88888888！マジで尊敬する持久力だお'
-      ]),
-
-      // 6. Phase 5：45分突破 45〜59分 1時間目前ラストスパート（80種）
-      phase5_45: buildExpandedPool([
-        '45分突破キターーー！！', '大学の講義半分〜高校1コマ分完走レベル！', '60分（1時間）まであと15分切ったぞ！！',
-        '45分超えはもう完全にガチ勢の領域', '1時間の背中がハッキリ見えてきたな！', 'ここまで来たら60分完走するしかないだろ！！',
-        '45分ぶっ通し集中とか尊敬しかないお', '残り10数分で大台の1時間到達だぞ！', '（｀・ω・´）45分突破！ラストスパート体制だお',
-        '50分経過！！60分まであと10分だ踏ん張れ！！', '時計が60:00になる瞬間をスレ民全員で待機中', '50分超えの集中力、マジで鉄人すぎるｗｗ',
-        'あと少しで1時間！最後の追い込みかけようぜ', '55分突破！！あと5分で伝説の60分達成だあああ！', 'カウントダウン始まったぞ！60分まであとわずか！',
-        'ここまで積み上げた45分〜59分は絶対裏切らない', '目と肩を軽くほぐしつつ60分のゴールテープへ！', '58分…59分…1時間の扉が今開こうとしている',
-        '（ ﾟдﾟ ）50分超えてもまだ問題解き続けてるのか…', '1時間目前のラストスパート、熱気がヤバいお！', '高校の授業1コマ50分を余裕で超えてて草',
-        'あと数分で1時間達成の記念AAがスタンバイ中だお', '最後まで気を抜かず1問ずつ丁寧に仕留めようぜ', '50分台の重厚な集中力にスレ住民が震えている件',
-        'もうすぐ60:00！最高の達成感を味わおうぜ！！', '45分超えの猛者だけが味わえるラスト10分の高揚感', '60分達成まであとひと押し！全力支援するぞおおお！',
-        '1時間完走目前！>>1の背中が輝いて見えるお', 'あとちょっとで60分！最後の1分1秒まで集中だ！', 'さあ、60:00の大台をぶち抜こうぜ！！'
-      ], 80, [
-        '45分を突破した>>1、', '60分（1時間）まであとわずかの>>1、', '50分台のラストスパートに突入し、', '1時間達成カウントダウン中の>>1、',
-        '高校1コマ50分を超えた>>1、', 'ゴールテープ目前の45分〜59分台、', '（｀・ω・´）1時間目前の>>1、', '鉄人クラスの集中力で進む>>1、'
-      ], [
-        '60:00の瞬間をスレ民全員で待ってるぞおおお！', 'あと少しで1時間突破の伝説が誕生するお！', '最後の追い込みまで一切ブレないの凄すぎる',
-        '88888888！1時間完走まで全力で応援するぞ！', 'ここまで来たら60分達成の祝福AA出すしかないお', '最高の達成感まであと数分だ突き進め！！'
-      ]),
-
-      // 7. Phase 6：60分突破 60分以上 1時間完走・鉄人領域（100種）
-      phase6_60: buildExpandedPool([
-        '60分（1時間）突破ああああああああ！！', '1時間完走おめでとうおおおおおお！！88888888', '>>1が1時間の壁をぶち抜いたぞおおお！！',
-        '人間卒業おめでとうございますｗｗｗ', '1時間ノンストップとか伝説の受験生すぎる', '60分超えキタコレ！！スレ住民総立ち！！',
-        '（｀・ω・´）b 1時間達成ｸﾞｯｼﾞｮﾌﾞすぎる！！', 'ここからはボーナスステージ＆鉄人領域だお', '1時間やった自分をマジで褒めてやってくれ！',
-        '60分超えたら一度軽く休憩しても神、続行しても神', '>>1の集中スタミナ、底なし沼すぎて草', '1時間突破者のオーラが画面越しに伝わってくるお',
-        '70分…80分…どこまで記録を伸ばす気なんだ>>1', '1時間超えは選ばれしガチ勢だけの世界だぞ', 'スレ民全員が>>1に最敬礼しています (｀･ω･´)ゞ',
-        '60分以上の長時間耐久、目と腰も大事にな！', 'この1時間の積み上げが合否を分ける決定打になるぞ', 'もはや修行僧レベルの精神力でワロタｗｗｗ',
-        '1時間突破記念スレはここですか？88888888', '60分超えてなお解き続ける姿勢に涙が出るお', '殿堂入りプレイヤーの称号を>>1に授与します',
-        '大学の90分講義すら視野に入ってきたなこれ…', '1時間完走した自信を持って次の問題へいこうぜ！', '（　´∀｀）マジで凄いぞ、お前が今日の覇者だ',
-        '60分超えの集中密度、ライバルが絶望するレベル', '水分補給＆深呼吸しながら鉄人ロード邁進中！', '1時間突破！今日の勝ちはもう揺るがないお',
-        'どこまで行くんだ>>1！1000ゲットも余裕で通過だな', '60分超えてからが本当の伝説の始まりだお', '試験本番の試験時間も余裕で耐え抜けるスタミナだな',
-        '1時間達成の達成感ハンパないだろ！ナイスファイト！', '（ ﾟдﾟ）1時間以上ぶっ通しとか尊敬の域を超えた', '60分突破おめでとう！無理しすぎずマイペースでな',
-        '鉄人>>1の快進撃が止まらない件について', '1時間の壁を越えた者だけが見える景色がここにある', '今日の努力量は間違いなくトップクラスだお！',
-        '60分超え達成！スレ民から祝福の弾幕が降り注ぐぞ', 'この継続力があればどんな難関も突破できるお', '1時間オーバー！本当にすごい、おつかれ＆ファイト！',
-        '伝説の60分突破プレイヤー、今日も記録更新中！'
-      ], 100, [
-        '60分（1時間）の壁を超えた>>1、', '1時間完走を達成した鉄人>>1、', '60分以上の伝説領域に突入し、', '1時間ノンストップを成し遂げた>>1、',
-        '人間卒業クラスのスタミナを持つ>>1、', '殿堂入りを果たした60分超えの>>1、', '大学の講義並みの集中を続ける>>1、', '（｀・ω・´）1時間突破の覇者>>1、',
-        '60分オーバーのボーナスステージで', '88888888！1時間達成の>>1、'
-      ], [
-        'もはや誰も止められない伝説の領域だお！', '休憩しても続行しても文句なしの優勝だぞ！', 'スレ住民全員がスタンディングオベーションしてるお',
-        'この1時間の努力は絶対に裏切らないぞ！', '目と肩を労わりつつ記録更新していこうぜ！', '試験会場の覇者になる未来しか見えないｗｗｗ'
-      ]),
-
-      // 8. 時間帯連動レス（朝・昼・夜・深夜2時〜 80種：時間帯別サブプール）
-      timeMorning: [
-        '朝活>>1キター！朝から勉強とか意識高すぎお', '朝のゴールデンタイムに机に向かうとか勝ち確定',
-        '太陽と一緒に脳みそもスッキリ冴えてる時間帯だな！', '朝からやってる奴が一番強いってばっちゃが言ってた',
-        '（｀・ω・´）朝活勢に祝福の88888888！', '午前中の脳の吸収率は夜の3倍らしいぞ（諸説あり）',
-        '朝の静かな空気の中で解く問題が一番頭に入るお', '朝からスタート切れた時点で今日の勝利確定だお',
-        '他の人がまだ寝てる間にリード広げてて草', '朝ごはんパワーで午前中からガンガンいこうぜ！',
-        'さわやかな朝活スレはここですか？支援するお！', '午前中にノルマ半分終わらせたら午後が天国だぞ',
-        '朝の光浴びながら勉強してる>>1かっこいいお', '早起き＆勉強のコンボは最強の自己肯定感ブースト',
-        '（　´∀｀）朝活おつ！今日もいい一日にしようぜ', '午前中の集中力はマジで裏切らないからな！',
-        '朝イチからペン動かしてる>>1に拍手！！', '朝のコーヒーと一緒に知識も吸収していくスタイル',
-        '午前中ガチ勢が現れたと聞いて飛んできました', 'この朝の1時間が夕方になって効いてくるんだお'
-      ],
-      timeAfternoon: [
-        '昼下がりの眠気に負けず机に向かってて偉い！', '午後の時間帯もしっかり積み上げてて強いお',
-        'お昼ご飯のあとの眠気タイムを突破してて草', '放課後・午後の追い込みタイム突入だな！',
-        '（｀・ω・´）午後の部もバッチリ実況支援するぞ', '夕方に差しかかるこの時間帯の集中はデカいお',
-        '日中のスキマ時間も無駄にしない姿勢が素晴らしい', '午後のカフェタイム気分でサクサク解いていこうぜ',
-        '夕方までに今日の山場を越えておくと夜が楽だぞ！', '昼からコツコツ積み上げる>>1は本物の実力者',
-        '午後のダレやすい時間を集中力でねじ伏せてて草', '（　＾ω＾）午後の部も順調にスレが伸びてるお',
-        '日中の明るい時間に進めると気分も前向きになるな', '夕方前のラストスパート！夕食までにもう一踏ん張り',
-        '午後の時間帯にこれだけ集中できるのマジで強い', '昼下がりの作業スレ、いい空気感流れてるな',
-        '今日も1日を着実に前進させてる>>1に8888', '午後の脳みそに糖分と知識をチャージ中だお！',
-        '夕暮れ時の集中モード、ドラマの主人公みたいだな', '昼〜夕方の積み上げでライバルに差をつけろ！'
-      ],
-      timeNight: [
-        '夜のゴールデン勉強タイム突入だお！！', '1日の締めくくりに机に向かう>>1が偉すぎる',
-        '夜の静けさが集中力を極限まで高めてくれる時間帯', 'お風呂とご飯のあとにちゃんと勉強してて神',
-        '（｀・ω・´）夜の追い込みスレ、住民も続々集結中', '夜に解いた暗記モノは寝てる間に記憶定着するらしいぞ！',
-        '寝る前の1時間が一番記憶に残るって科学でも言われてるお', '夜の部スタート！今日のノルマを綺麗に仕上げようぜ',
-        '外が暗くなってからが本番の夜型ガチ勢キタコレ', '夜更かししすぎない程度にガッツリ集中しようぜ！',
-        '（　´∀｀）夜の静寂とシャーペンの音、最高だな', '1日の終わりに「今日もやった」って胸張れる時間だお',
-        '夜の勉強部屋が一番落ち着くのわかるわｗｗ', '明日の自分に感謝される夜の積み上げタイム！',
-        '夜風を感じながらクールに問題を片付けていく>>1', '寝る前の仕上げにピッタリの集中モードだな',
-        '夜の時間帯も実況民がしっかり見守ってるぞ！', '今日のラストスパート、悔いなくやり切ろうぜお！',
-        '夜にコツコツ積み上げる奴が最後に笑うんだよな', '888888！夜の部も最高のペースで進行中！'
-      ],
-      timeLateNight: [
-        '深夜テンション勉強スレへようこそｗｗｗｗ', 'こんな時間まで机に向かってるとかガチ勢の鑑すぎる',
-        '深夜2時以降の独特の静寂と集中力、嫌いじゃないお', 'みんなが夢の中の時間に>>1は合格へ近づいている…',
-        '（ ﾟдﾟ）深夜の追い込み勢がまだ起きてて草', '深夜は余計な連絡が来ないから超集中できるんだよな',
-        '夜更かしガチ勢>>1、明日の睡眠時間も計算に入れとけよ！', '深夜の静けさの中で聞こえるのは自分のペン音だけ…',
-        'こんな遅くまで頑張ってる>>1をスレ民は見捨てないお！', '深夜帯のハイテンション実況民が応援に駆けつけました',
-        '（´・ω・｀）無理しすぎるなよ、でもあと1問だけやるかｗ', '深夜の勉強って謎の万能感と没入感あるよなｗｗ',
-        '草木も眠る丑三つ時に参考書開いてる猛者がいる件', '深夜のコーヒー＆暗記タイム、頭が冴えわたってるな',
-        'この時間帯まで戦ってる時点でメンタル強すぎるお', '深夜組の連帯感でスレが謎の盛り上がりを見せてるｗ',
-        'あと少しキリのいいとこまでやったらぐっすり寝ようぜ！', '深夜のラスト1問、気合いで仕留めて優勝しようお！',
-        '（｀・ω・´）深夜の孤独な戦いに実況スレ民が寄り添うぞ', '夜明け前の最も暗い時間を駆け抜ける>>1に拍手8888'
-      ],
-
-      // 9. 「解いた（✓）」ボタン押下時（110種）
-      solve: buildExpandedPool([
-        '1問突破！！ナイス作業スピード', 'ペン止まってなくて偉い！', 'サクサク進んでるな',
-        '未採点ストック増殖中！丸つけが祭りになるぞ', 'よっしゃ1問完了！次いこうぜ', '手が動き続けてるのマジで強い',
-        'テンポ良すぎワロタｗｗｗ', 'どんどん解いていくスタイル最高', '処理速度上がってきてるぞ！',
-        '迷わず解き進めるの最高にいいリズム', '1問完了！積み上げが数字で見えるの気持ちいい', 'ナイス解答プロセス！次もその調子',
-        'この調子で見開き1ページ制覇しようぜ', '着実に前へ進んでるな>>1！', '（　´∀｀）サクッと1問クリアだモナー',
-        '量産体制に入ってて草', 'まとめて丸つけするときの快感のために溜めろ！', '安定の解答マシン化してるな',
-        '1問ずつ確実に経験値入ってるぞ', 'このスピード感は本物だお', 'まず1問突破！いいスタートだお',
-        '初動の1問が一番重いのにクリア偉い', 'よし、手が動き始めたな！', 'エンジン温まりながら1問消化！',
-        '未採点ストック追加！丸つけ楽しみだな', 'サクッと最初の問題クリア！', '（｀・ω・´）1問片付けたお',
-        'いい導入ペースだな！次いこうぜ', 'ペンが滑らかに動いてるな', 'よっしゃ1問完了！この調子',
-        '解き進めスタイルかっこいいぞ', '未採点にどんどん溜めていこうぜ', '問題文の要点を掴むのが速くなってきたな！',
-        '手を止めずに次の問題へ移る切り替えが神', '1問解くたびに脳の回路が強化されてるぞ', '計算スピードも思考スピードもキレキレだお',
-        '未採点プールが着々と貯まっててワクワクするな', '1問完了！この1問が本番の自信になるんだお', 'サクサク解き進める姿が完全に受験生のそれ',
-        '（　＾ω＾）いいテンポで問題が消えていくお', '難しい問題も逃げずに解き切ったの偉すぎる！', '1問突破確認！リズム崩さず次いこうぜ',
-        '解答欄を埋めていく快感が止まらないなｗｗ', 'このペースなら問題集1周あっという間だぞ！', 'ナイス集中！1問ごとの密度が濃いお',
-        '未採点ストック増えてきたな、後で一気に採点だ！', '思考を止めずに最後まで書き切ったの素晴らしい', '1問クリア！経験値チャリンチャリン入ってるぞ',
-        '（｀・ω・´）b 順調に問題を撃破中！', 'この調子でガンガンストック積み上げようぜ！'
-      ], 110, [
-        '1問解き切った>>1、', 'ペンを止めずに解き進める姿、', '未採点ストックを積み上げる>>1、', '問題文を素早く処理して',
-        'サクッと1問突破した>>1、', '着実に演習量を増やすこのペース、', '手を動かし続ける解答スタイル、', '（　´∀｀）また1問片付けたお、',
-        '思考プロセスをやり切った>>1、', '見開きページを攻略中の>>1、'
-      ], [
-        '作業スピードがどんどん上がってるぞ！', 'まとめて丸つけする瞬間が楽しみすぎるお', '1問ずつの積み上げが確実に実力になってるな',
-        '次の一問もこのリズムでサクッと片付けようぜ', '演習量の多さは絶対に裏切らないぞ！', '888888！ナイスペースで進行中だお'
-      ]),
-
-      // 10. 「正解（○）」ボタン押下時（110種・連続正解コンボ対応）
-      correct: buildExpandedPool([
-        '天才か？', 'ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!', '>>1は神', '完全に理解したな',
-        'ナイスだお！！', '88888888', 'キレキレで草', '瞬殺でワロタｗｗｗ',
-        '脳みそ冴えわたってるな', 'その調子だモナー！！', '余裕すぎて草', '完璧な仕上がりだお',
-        'うおおおナイス解答！！', '合格点にまた一歩近づいた！', '神降臨', 'うおおおおおおお！！',
-        '理解度エグすぎｗｗｗｗｗ', '無双モード突入！！', '>>1が試験会場の覇者になる件', '正解ラッシュ気持ちよすぎ',
-        '完璧！文句なしのマルだお', '（｀・ω・´）b ｼｬｷｰﾝ！お見事', '解説いらないレベルの完成度',
-        'その知識、完全に自分のものにしたな', '安定感ヤバくて草', 'よし！確実に1点積み上げたぞ',
-        'これは満点狙えるムーブ', 'キター！見ててスカッとする正解', '>>1の頭脳が光っている件',
-        'お見事！スレ民大歓喜', 'さっすが>>1だお！', '余裕のよっちゃんで草',
-        '本番でもこの調子でぶち抜こうぜ', '正解の音が心地いいな', '知識の定着率バグってて草',
-        'うますぎる！そのまま連勝伸ばせ！', '完全に攻略完了だな', 'これぞ実力！文句なし！',
-        '一発正解気持ちよすぎワロタｗｗ', 'ひっかけ問題も余裕で見抜いてて草', '脳内データベースの検索速度が光速すぎる',
-        'これ本番に出たらガッツポーズ確定のやつだお', '正答率グングン上昇中でスレ民もニッコリ', '（　＾ω＾）文句なしのパーフェクト解答だお！',
-        '論理の組み立てが完璧すぎて震えるｗｗ', 'よしきた！この単元はもうマスターしたな', '連続正解の波が来てるぞおおお！！',
-        'もはや問題集側が>>1に圧倒されてて草', 'ナイスマル！！努力が結果に直結してる瞬間だお', '素晴らしい！その調子で白星積み上げようぜ！'
-      ], 110, [
-        '一発で正解を射抜いた>>1、', '脳みそキレキレの>>1、', 'ひっかけも見抜いて正解した姿、', '完璧な論理でマルをもぎ取った>>1、',
-        '理解度が仕上がってるこの解答、', '連続正解の勢いに乗る>>1、', '（｀・ω・´）文句なしの正解！', '知識が完全に定着してる>>1、',
-        '本番レベルの精度で解いた>>1、', 'スレ民大歓喜のナイス解答！'
-      ], [
-        '合格ラインを余裕で突破する実力だお！', '88888888！この調子で無双続けようぜ', '見ててスカッとする完璧なマルだなｗｗ',
-        '次の問題もこのキレ味で瞬殺しようお！', '努力が確実に点数へ変わってる瞬間だぞ！', '神ペースすぎて誰も追いつけないｗｗｗ'
-      ]),
-
-      // 11. 「不正解（×）」ボタン押下時（90種）
-      wrong: buildExpandedPool([
-        '攻めた結果のミスだな', '間違えた問題が一番記憶に残るやつ', '試験本番じゃなくてよかったな',
-        '伸びしろしかないｗｗｗ', 'むしろ今間違えて大正解', '解説読んだら一瞬でレベルアップするぞ',
-        '弱点発見おめでとう！潰せば無敵だお', 'ここでミスったおかげで本番は絶対間違えない', '惜しい！あと一歩のとこまで来てるぞ',
-        '（　´∀｀）気にすんなお、印つけて次だ！', '今の1ミスは本番の+5点になるやつ', '難所をちゃんと見つけられたのデカいぞ',
-        '復習リストに極上のネタが入ったな', '悔しいミスほど頭に焼き付くんだよな', 'ドンマイ！切り替えて次で取り返そう',
-        '本番で同じ罠が出たらニヤリできるやつだ', 'お、いいところに気づいたな！', 'ミスを拾うために今解いてるんだから大成功',
-        'まだエンジン温め中だからノーカンｗ', '本番前に気づけて超ラッキー！', '（´・ω・｀）どんまい、ここから巻き返すお',
-        '最初の1ミスで脳がシャキッとするやつ', 'よし、ここで引っかかりポイント確認完了', '今間違えたおかげで目が覚めたなｗ',
-        '序盤に弱点見つかるのが一番おいしい', 'どんまい！次からエンジン全開だお', '最初のひっかけ回収乙！',
-        '解説チラ見してすぐ次いこうぜ！', '伸びしろしかないスタートだなｗｗ', 'ここで潰せたらマジでラッキー',
-        '印つけておけば本番は絶対取れるぞ', '全問正解より1問ミスって解説読む方が伸びるんだお', '出題者の罠を事前に体験できてラッキーすぎる！',
-        'ケアレスミスも今出しておけば本番はゼロになるぞ', 'この1問を復習すれば偏差値1上がると思えば安いもん', 'ドンマイドンマイ！切り替えの速さが一流の証だお',
-        '「なぜ間違えたか」を1行メモすればもう無敵だな', '惜しいところまで思考できてた証拠だぞ！', '（｀・ω・´）弱点補強チャンス到来だお！',
-        '練習でたくさん間違える奴が本番で一番強いんだよな'
-      ], 90, [
-        '本番前に穴を見つけた>>1、', '出題者の罠を事前に回収した>>1、', '惜しいミスから学びを得る姿勢、', '弱点ポイントを特定した今の一問、',
-        '解説読んでレベルアップする>>1、', '印をつけて復習リストに入れた>>1、', '（　´∀｀）どんまい！今のミスは', '練習でしっかり課題を拾う>>1、'
-      ], [
-        '試験当日には絶対解ける問題に変わるぞ！', 'むしろ今間違えて大正解のラッキーパターンだお', '切り替えて次の問題でしっかり取り返そうぜ！',
-        '伸びしろがまた1つ見つかって無敵に近づいたな', 'この1問を潰せば弱点が1個消えるんだお！', 'ドンマイ！ここから連勝街道に戻ろうぜ！'
-      ]),
-
-      // 12. 画面タップ（眠気・気合い・小休止 80種）
-      tap: buildExpandedPool([
-        'わかる、今ちょっと眠いよなｗ', 'ここまで頑張っただけでも十分偉いぞ', '深呼吸してリセットしようぜ',
-        '眠いなら顔洗ってくるのもアリだおｗ', 'スマホ開く前にあと1問だけやってみるか！', '目線を遠くに向けてから再始動だお',
-        '背伸びして肩回すとスッキリするぞ！', '（´・ω・｀）無理しすぎるなよ、でもあと1問だけやろ？', '1行読むだけでもOK！ハードル下げろ',
-        '>>1ならいけるお (っ´ω`c)', '水ひとくち飲むと脳がシャキッとするぞ！', 'ちょっと肩の力抜いていこうぜ',
-        '集中切れたら1分だけ目を閉じるのも神テク', '画面タップするくらいにはまだ起きてて偉いｗ', 'あと5分だけ踏ん張ってみるかお！',
-        'つらいときほどスレ民が応援してるぞ', '焦らなくて大丈夫、1問ずつ潰そうぜ', 'うーん伸びーーっとして再スタート！',
-        '眠気との戦い、実況民も参戦します', 'ここで踏ん張れたら今日の自分が誇らしくなるぞ', '冷たいお茶でも飲んでリフレッシュだお',
-        '大丈夫、みんな同じところで苦戦してるからな', 'よし、気合い入れ直し完了！', '（｀・ω・´）もうひと踏ん張りいくぞ！',
-        'ちょっと立ち上がってストレッチすると効くぞ', 'キツい瞬間を乗り越えた分だけ強くなるお', 'マイペースでいいんだぞ、止まらなければ勝ち',
-        '画面トントン確認！応援弾幕投下するお', '息抜きしつつコツコツが一番強い', 'よし、次の問題だけ見てみようぜ',
-        '眠気吹っ飛ばせー！！', 'みんな一緒に並走してるからひとりじゃないぞ', '耳たぶ軽く引っ張ると眠気覚めるらしいぞｗ',
-        '窓少し開けて空気入れ替えると脳が蘇るお！', 'キツいのはそれだけ頭をフル回転させてる証拠だな', '（っ´ω`c）お茶どうぞ！一息ついたら再出発だお',
-        '完璧主義捨てて60点狙いの気軽さでいこうぜ！', '画面タップでスレ民召喚完了！全員で背中押すぞ！', 'あと見開き半分だけ…って刻むと意外と進めるお',
-        '大丈夫、ここまで積み上げた時間は消えないからな！'
-      ], 80, [
-        '眠気と戦う>>1へ、', 'ちょっと一息つきたいこの瞬間、', '画面トントンでスレ民を呼んだ>>1、', '背伸びして深呼吸したら、',
-        'キツい山場を踏ん張る>>1、', '水ひとくち飲んでリセットしたら、', '（｀・ω・´）気合い入れ直し！', '並走仲間もみんな同じように戦ってるぞ、'
-      ], [
-        'あと1問だけ一緒に乗り越えようぜお！', '無理しすぎずマイペースで再始動しようお！', 'スレ住民全員で応援弾幕送りまくるぞおおお！',
-        'ここで踏ん張った分がそのまま自信になるんだお', '肩の力抜いてもうひと踏ん張りいこうぜ！', 'ひとりじゃないから最後まで走り切れるお！'
-      ]),
-
-      // 13. 1000レス突破・次スレ（Part.2〜）専用実況（40種）
-      part2Plus: [
-        '1000レス突破して次スレ突入してるの草ｗｗｗ', '>>1の勢いが凄すぎてスレ消費スピード異常',
-        'Part.2以降もまだまだ止まらない>>1！！', '1スレ1000レスじゃ全然足りなくてワロタｗｗ',
-        '次スレ立て乙！！まだまだ並走するぞおおお', 'スレ何本目だよｗｗｗ勉強量がレベチすぎる',
-        '（｀・ω・´）次スレでも全力保守＆応援するお！', '1000レス完走してもまだ机に向かってる鉄人',
-        '良スレすぎてあっという間にPart更新していくスタイル', '次スレ1ゲット！！>>1のスタミナ底なしかよ',
-        'もう1000レス以上実況されてる伝説の勉強部屋', 'スレ消化速度がF1マシン並みで草生えるｗｗ',
-        'Partが進むごとに>>1のレベルが上がっていくお！', '1000の壁すら通過点にしてしまう>>1に敬礼',
-        '（　´∀｀）次スレも伸びる予感しかしないモナー', 'スレ民も次スレへ大移動して応援継続中だお！',
-        '1000レス超えの重厚な積み上げ、マジで誇っていいぞ', '次スレ立ててさらに加速する>>1が頼もしすぎる',
-        '何Partまで行くかスレ住民みんなで記録見守るぞ！', '1000レス突破記念パピコ (っ´ω`c)っ[]',
-        'スレが埋まるほど問題を解きまくった証拠だな！', '次スレでも1問ずつ確実に仕留めていこうぜ！',
-        '（ ﾟдﾟ）1000レス超えてなお勢いが増しているだと…', '伝説の長寿シリーズスレ化していて草ｗｗｗ',
-        'Part更新おめでとう！まだまだここからが本番だお', '1000レス分の応援を背負って無双する>>1',
-        '次スレ住民「>>1がまだ集中してて震える」', 'スレ消費RTA走者かなにかですか？ｗｗｗ',
-        'Part.2以降の世界へようこそ！最高記録更新中だお', '1000レス超えてもダレないのが本物の実力者',
-        '（｀・ω・´）b 次スレも1000ゲット目指して突き進め！', 'スレが何本立っても俺たちは>>1についていくぞ！',
-        '1000レス達成後のボーナスタイム突入だお！！', 'この調子だとPart.3もあっという間だなｗｗｗ',
-        '次スレ保守完了！今日も神回の歴史が刻まれていく', '1000の数字を超えた画面の迫力が凄まじいお',
-        'まだまだ伸びる>>1の集中力とスレの勢い！！', '次スレでもナイス解答連発してくれよな！',
-        '（　＾ω＾）1000レス超えの猛者と一緒に並走できて光栄だお', 'さあ次スレの1ページ目を最高の集中で飾ろうぜ！'
-      ]
-    };
-
-    // =========================================================================
-    // 24段階の動的進化2chスレッドタイトル（Part表記自動付与）
-    // =========================================================================
-    const THREAD_STAGES = [
-      { minScore: 0,   title: '【待機】>>1、机に向かってスレを立てた模様' },
-      { minScore: 1,   title: '【速報】>>1、参考書を開いて勉強を開始する' },
-      { minScore: 3,   title: '【実況】>>1、ウォーミングアップを順調に進める' },
-      { minScore: 5,   title: '【序盤】>>1、最初の数問をサクッと突破する' },
-      { minScore: 8,   title: '【進行】>>1、問題を淡々と解き進めている模様' },
-      { minScore: 11,  title: '【朗報】>>1、完全にリズムに乗った模様' },
-      { minScore: 15,  title: '【好調】>>1のペンが止まらないとスレで話題に' },
-      { minScore: 19,  title: '【集中】>>1、スマホを封印して巡航速度へ突入' },
-      { minScore: 24,  title: '【注目】>>1、圧倒的スピードで問題を撃破中' },
-      { minScore: 30,  title: '【採点】>>1、高水準の演習量で実力を積み上げる' },
-      { minScore: 37,  title: '【朗報】>>1、完全にゾーンへ突入した模様' },
-      { minScore: 45,  title: '【覚醒】>>1の集中力がバケモノ級だと住民騒然' },
-      { minScore: 54,  title: '【無双】>>1、雑念ゼロのフロー状態で無双開始' },
-      { minScore: 64,  title: '【後半】>>1、30分の壁を超え持久戦へ突入する' },
-      { minScore: 75,  title: '【驚愕】>>1、長時間ぶっ通しで机に向かい続ける' },
-      { minScore: 88,  title: '【終盤】>>1、45分突破！1時間の大台へラストスパート' },
-      { minScore: 102, title: '【祝・1H】>>1、60分完走を達成し鉄人の領域へ' },
-      { minScore: 118, title: '【神回】>>1、1時間超えの驚異的スタミナを見せつける' },
-      { minScore: 136, title: '【伝説】>>1、圧倒的努力量でスレ住民が総立ち' },
-      { minScore: 156, title: '【殿堂】>>1、試験範囲の完全制覇が視野に入る' },
-      { minScore: 178, title: '【神話】>>1、合格者の風格を完全に纏う' },
-      { minScore: 202, title: '【不屈】>>1、限界の向こう側で記録を更新し続ける' },
-      { minScore: 230, title: '【覇者】>>1、試験会場の覇者確定とスレ民が絶賛' },
-      { minScore: 260, title: '【永世】>>1、伝説の長時間勉強スレとして語り継がれる' }
-    ];
-
-    // =========================================================================
-    // 20種類の定番2chアスキーアート（60分突破・1000レス次スレ記念AA含む）
-    // =========================================================================
-    const AA_PATTERNS = {
-      yaruo: {
-        tone: 'gold',
-        lines: [
-          '　 　 　 ＿＿＿_　　　　ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!',
-          '　 　 ／　　 　 　＼',
-          '　 ／　　─　 　 ─＼　　>>1、完全に理解したお！！',
-          '／ 　　 （●） 　（●） ＼',
-          '|　 　　 　 （__人__）　 　 |',
-          '＼　　 　　 ｀ ⌒´ 　 ,／'
-        ]
-      },
-      monaa: {
-        tone: 'default',
-        lines: [
-          '　 ∧＿∧　　　　お前ら>>1を見習え！！',
-          '　（　´∀｀）　　　その調子だモナー！！',
-          '　（　　　　）',
-          '　｜ ｜　|',
-          '　（_＿）＿）'
-        ]
-      },
-      giko: {
-        tone: 'red',
-        lines: [
-          '　 ∧＿∧　　　　ｼｬｷｰﾝ！！',
-          '　（｀・ω・´）　　覚醒モード突入だゴルァ！！',
-          '　（つ　　と）',
-          '　｜ ｜　|',
-          '　（_＿）＿）'
-        ]
-      },
-      shobon: {
-        tone: 'default',
-        lines: [
-          '　 (´･ω･`)　　　どんまいだお…',
-          '　 (　つ旦O　　 本番前に潰せて神だお',
-          '　 と＿)＿)'
-        ]
-      },
-      shii: {
-        tone: 'cyan',
-        lines: [
-          '　 ∧,,∧　　　　ﾏﾀｰﾘ応援してるよ',
-          '　(,,・∀・)　　　無理しすぎないでね！',
-          '～(_ｕ,ｕﾉ'
-        ]
-      },
-      saitenKanryo: {
-        tone: 'emerald',
-        lines: [
-          '　　　∧＿∧　　　まとめて丸つけ完了！！',
-          '　　 （　´∀｀）　　888888888888！！',
-          '　　（　つ　つ　　　次もガンガン解くお！',
-          '　　 ）　）　）',
-          '　　（_＿）＿）'
-        ]
-      },
-      wasshoi: {
-        tone: 'rainbow',
-        lines: [
-          '　　　　＼　　祭りだワッショイ！！　　／',
-          '　　　∧＿∧　　　∧＿∧　　　∧＿∧',
-          '　　 （　´∀｀）　 （　＾ω＾）　 （｀・ω・´）',
-          '　　 （　つ　つ　 （　つ　つ　 （　つ　つ',
-          '　　 （_＿）＿）　 （_＿）＿）　 （_＿）＿）'
-        ]
-      },
-      kitaLine: {
-        tone: 'gold',
-        lines: ['ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!']
-      },
-      shakiinLine: {
-        tone: 'default',
-        lines: ['(｀・ω・´) ｼｬｷｰﾝ!! 集中力MAX確認']
-      },
-      ocha: {
-        tone: 'cyan',
-        lines: [
-          '　 ∧＿∧　　　　お茶でもどうぞ',
-          '　（　´∀｀）っ旦　水分補給も大事だお'
-        ]
-      },
-      ouenSquad: {
-        tone: 'amber',
-        lines: [
-          '　(*ﾟ∀ﾟ)o彡ﾟ (*ﾟ∀ﾟ)o彡ﾟ (*ﾟ∀ﾟ)o彡ﾟ',
-          '　　勉強！勉強！>>1ファイト！！'
-        ]
-      },
-      legend60: {
-        tone: 'gold',
-        lines: [
-          '　　 ＼　祝・60分（1時間）完走達成！！　／',
-          '　　　　　　　 ∧＿∧',
-          '　　　　　　　（｀・ω・´）b 鉄人認定ｸﾞｯｼﾞｮﾌﾞ!!'
-        ]
-      },
-      nextThread1000: {
-        tone: 'rainbow',
-        lines: [
-          '　　＼　祝・1000レス完走 ＆ 次スレ突入！！　／',
-          '　　　　 ∧＿∧　　　　　　　∧＿∧',
-          '　　　　（　＾ω＾）　　　　（｀・ω・´）',
-          '　　　　（　つ　つ　　　　　（　つ　つ　次スレも全力応援！！'
-        ]
-      },
-      banzai: {
-        tone: 'gold',
-        lines: [
-          '　 ＼(＾o＾)／ ＼(＾o＾)／ ＼(＾o＾)／',
-          '　　　完璧すぎる！！優勝おめでとう！！'
-        ]
-      },
-      keirei: {
-        tone: 'default',
-        lines: [
-          '　 (｀･ω･´)ゞ　>>1の継続力に最敬礼！！'
-        ]
-      },
-      fightingPose: {
-        tone: 'red',
-        lines: [
-          '　 ∧＿∧',
-          '　(｀・ω・´)9m　あと1問、気合いで仕留めるぞゴルァ！'
-        ]
-      },
-      yaranaio: {
-        tone: 'cyan',
-        lines: [
-          '　 　 ＿＿＿_',
-          '　 ／　　 　 　＼　　やらないお、',
-          '／　　─　 　 ─＼　 スマホなんて絶対見ないお！',
-          '|　 　 （●） 　（●）|'
-        ]
-      },
-      clap8888: {
-        tone: 'amber',
-        lines: [
-          '　 (*ﾟ▽ﾟﾉﾉﾞ☆ﾊﾟﾁﾊﾟﾁﾊﾟﾁﾊﾟﾁ 88888888！！'
-        ]
-      },
-      majiKami: {
-        tone: 'gold',
-        lines: [
-          '　 ( ﾟдﾟ ) ﾎﾟｶｰﾝ… 集中力バケモノかよ…'
-        ]
-      },
-      yukkuri: {
-        tone: 'emerald',
-        lines: [
-          '　 (´・ω・)っ旦~　深呼吸してマイペースでいこうぜ'
-        ]
-      }
-    };
-
-    // =========================================================================
-    // 文脈・時間帯・Part連動 ランダム抽選（直近45件重複回避）
-    // =========================================================================
-    function pickRandomUnique(list) {
-      if (!list || list.length === 0) return '';
-      const filtered = list.filter(item => !recentComments.includes(item));
-      const pool = filtered.length > 0 ? filtered : list;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      recentComments.push(chosen);
-      if (recentComments.length > RECENT_HISTORY_LIMIT) {
-        recentComments.shift();
-      }
-      return chosen;
-    }
-
-    function getCurrentTimeSlotPool() {
-      const hour = new Date().getHours();
-      if (hour >= 5 && hour < 12) return COMMENT_POOLS.timeMorning;
-      if (hour >= 12 && hour < 18) return COMMENT_POOLS.timeAfternoon;
-      if (hour >= 18 || hour < 2) return COMMENT_POOLS.timeNight;
-      return COMMENT_POOLS.timeLateNight; // 2:00〜4:59 深夜テンション
-    }
-
-    function getPhaseAmbientPool() {
-      if (!state.isRunning) return COMMENT_POOLS.idle;
-
-      // 18%の確率で時間帯連動レス（朝・昼・夜・深夜）を自然にブレンド
-      if (Math.random() < 0.18) {
-        return getCurrentTimeSlotPool();
-      }
-
-      // 1000レス突破（Part.2以降）は15%の確率で次スレ専用実況をブレンド
-      if (state.threadPart >= 2 && Math.random() < 0.15) {
-        return COMMENT_POOLS.part2Plus;
-      }
-
-      const s = state.currentSessionSec;
-      if (s < 180) return COMMENT_POOLS.phase1;       // 0〜3分
-      if (s < 900) return COMMENT_POOLS.phase2;       // 3〜15分
-      if (s < 1800) return COMMENT_POOLS.phase3;      // 15〜29分
-      if (s < 2700) return COMMENT_POOLS.phase4_30;   // 30〜44分
-      if (s < 3600) return COMMENT_POOLS.phase5_45;   // 45〜59分
-      return COMMENT_POOLS.phase6_60;                 // 60分以上（1時間突破）
-    }
-
-    function pickRandomLane() {
-      const now = performance.now();
-      const cooldownMs = 1350;
-      const available = [];
-      for (let i = 2; i < LANE_COUNT; i++) {
-        if (now - laneTimestamps[i] >= cooldownMs && i !== lastSelectedLane) {
-          available.push(i);
-        }
-      }
-      if (available.length > 0) {
-        const chosen = available[Math.floor(Math.random() * available.length)];
-        laneTimestamps[chosen] = now;
-        lastSelectedLane = chosen;
-        return chosen;
-      }
-      const fallback = 2 + Math.floor(Math.random() * (LANE_COUNT - 2));
-      laneTimestamps[fallback] = now;
-      lastSelectedLane = fallback;
-      return fallback;
-    }
-
-    // =========================================================================
-    // 無限レス加算 ＆ 1000レス毎の次スレ（Part.2〜）自動移行演出
-    // =========================================================================
-    function addRes(count = 1) {
-      const prevPart = Math.floor((state.resNumber - 1) / 1000) + 1;
-      state.resNumber += count;
-      const newPart = Math.floor((state.resNumber - 1) / 1000) + 1;
-
-      if (newPart > prevPart) {
-        state.threadPart = newPart;
-        const milestoneRes = (newPart - 1) * 1000;
-        spawnDanmaku(`★ 祝・${milestoneRes}レス完走！！>>1が次スレ（Part.${newPart}）を立てました ★`, {
-          tone: 'gold',
-          scale: 'lg',
-          fixed: true
-        });
-        spawnAA('nextThread1000', 18, 120);
-        spawnDanmaku(pickRandomUnique(COMMENT_POOLS.part2Plus), {
-          tone: 'rainbow',
-          scale: 'lg',
-          delay: 320
-        });
-      }
-      updateThreadStatus();
-    }
-
-    // =========================================================================
-    // AI弾幕・AA 描画エンジン
-    // =========================================================================
-    function spawnDanmaku(text, opts = {}) {
-      const stage = document.getElementById('danmakuStage');
-      if (!stage || !text) return;
-
-      const {
-        tone = 'default',
-        scale = 'md',
-        fixed = false,
-        delay = 0
-      } = opts;
-
-      setTimeout(() => {
-        const node = document.createElement('div');
-        node.textContent = text;
-
-        if (tone === 'gold') node.classList.add('tone-gold');
-        else if (tone === 'red') node.classList.add('tone-red');
-        else if (tone === 'amber') node.classList.add('tone-amber');
-        else if (tone === 'cyan') node.classList.add('tone-cyan');
-        else if (tone === 'emerald') node.classList.add('tone-emerald');
-        else if (tone === 'rainbow') node.classList.add('tone-rainbow');
-        else if (tone === 'subtle') node.style.color = 'rgba(245, 245, 245, 0.56)';
-        else node.style.color = 'rgba(245, 245, 245, 0.88)';
-
-        const isMobile = window.innerWidth < 640;
-        const sizes = {
-          sm: isMobile ? '13px' : '16px',
-          md: isMobile ? '17px' : '22px',
-          lg: isMobile ? '21px' : '28px',
-          xl: isMobile ? '25px' : '34px'
-        };
-        node.style.fontSize = sizes[scale] || sizes.md;
-
-        if (fixed) {
-          node.classList.add('fixed-node');
-          node.style.top = isMobile ? '15%' : '12.5%';
-          stage.appendChild(node);
-          node.addEventListener('animationend', () => node.remove());
-          return;
-        }
-
-        node.classList.add('danmaku-node');
-        const laneIndex = pickRandomLane();
-        const jitter = (Math.random() * 2.0) - 1.0;
-        const topPos = Math.max(18, Math.min(82, 8 + (laneIndex / LANE_COUNT) * 74 + jitter));
-        node.style.top = `${topPos}%`;
-
-        const duration = 5.1 + Math.random() * 4.1;
-        node.style.animationDuration = `${duration.toFixed(2)}s`;
-
-        stage.appendChild(node);
-        node.addEventListener('animationend', () => node.remove());
-      }, delay);
-    }
-
-    function spawnAA(patternKey, topPercent = null, delay = 0) {
-      const stage = document.getElementById('danmakuStage');
-      if (!stage) return;
-      const pattern = AA_PATTERNS[patternKey] || AA_PATTERNS.monaa;
-
-      setTimeout(() => {
-        const el = document.createElement('div');
-        el.className = 'aa-node font-aa';
-        el.textContent = pattern.lines.join('\n');
-
-        if (pattern.tone === 'gold') el.classList.add('tone-gold');
-        else if (pattern.tone === 'red') el.classList.add('tone-red');
-        else if (pattern.tone === 'amber') el.classList.add('tone-amber');
-        else if (pattern.tone === 'cyan') el.classList.add('tone-cyan');
-        else if (pattern.tone === 'emerald') el.classList.add('tone-emerald');
-        else if (pattern.tone === 'rainbow') el.classList.add('aa-rainbow');
-        else el.style.color = 'rgba(245, 245, 245, 0.88)';
-
-        const isMobile = window.innerWidth < 640;
-        el.style.fontSize = isMobile ? '12px' : '16px';
-        const resolvedTop = topPercent !== null ? topPercent : (17 + Math.random() * 17);
-        el.style.top = `${resolvedTop}%`;
-        el.style.animationDuration = isMobile ? '8.5s' : '10.2s';
-
-        stage.appendChild(el);
-        el.addEventListener('animationend', () => el.remove());
-      }, delay);
-    }
-
-    // =========================================================================
-    // 新着リアルレス受信演出（画面端チカッ ＋ 上部VIP優先カプセル ＋ AI一時停止）
-    // =========================================================================
-    function triggerEdgeFlash() {
-      const overlay = document.getElementById('edgeFlashOverlay');
-      if (!overlay) return;
-      overlay.classList.remove('edge-flash-active');
-      void overlay.offsetWidth;
-      overlay.classList.add('edge-flash-active');
-    }
-
-    function spawnVipHumanCapsule(msg) {
-      const stage = document.getElementById('danmakuStage');
-      if (!stage) return;
-
-      triggerEdgeFlash();
-      state.aiPauseUntil = performance.now() + 2500;
-
-      const capsule = document.createElement('div');
-      capsule.className = 'vip-danmaku-node';
-      capsule.style.top = window.innerWidth < 640 ? '13.5%' : '11.5%';
-      capsule.style.animationDuration = '9.0s';
-
-      const senderLabel = msg.fromName
-        ? `${msg.fromName} / ${msg.fromId.slice(0, 6)}`
-        : `ID:${msg.fromId}`;
-      const isDirect = msg.toId && msg.toId !== 'ALL';
-
-      capsule.innerHTML = `
-        <span class="w-2.5 h-2.5 rounded-full rec-dot-active shrink-0"></span>
-        ${isDirect ? '<span class="px-1.5 py-0.5 rounded bg-[#D71921] text-[10px] font-mono-num text-white font-bold">DIRECT</span>' : ''}
-        <span class="font-mono-num text-xs sm:text-sm text-[#F59E0B] font-bold">[${escapeHtml(senderLabel)}]</span>
-        <span class="font-ndot text-base sm:text-xl text-[#F5F5F5] font-bold">${escapeHtml(msg.text)}</span>
-      `;
-
-      stage.appendChild(capsule);
-      capsule.addEventListener('animationend', () => capsule.remove());
-    }
-
-    // =========================================================================
-    // 5問チケット制御
-    // =========================================================================
-    function advanceTicketProgress() {
+    spawnDanmaku(getContextualLine("checked"), { sizePx: 16 });
+    advanceResCount(1);
+  } else if (kind === "ok") {
+    state.okCount += 1;
+    state.streakOk += 1;
+    if (state.ungradedCount > 0) {
+      state.ungradedCount -= 1;
+    } else {
       state.ticketProgress += 1;
       if (state.ticketProgress >= 5) {
-        state.ticketProgress = 0;
         state.tickets += 1;
-        spawnDanmaku('★ 5問達成！並走メンバーへ送れるレスチケット +1 獲得 ★', {
-          tone: 'amber',
-          scale: 'md',
-          fixed: true
-        });
-      }
-      saveDailyLocal();
-      updateCountersAndIndicators();
-    }
-
-    // =========================================================================
-    // 問題操作（✓ 解いた / ○ 正解 / × 不正解）
-    // ※ ○（正解）は団子防止のため「ト・ト・トン」と時間差キュー（280〜460ms間隔）で排出
-    // =========================================================================
-    function enqueueCorrectBurstItem(text, tone, scale) {
-      if (state.correctBurstQueue.length >= 12) {
-        state.correctBurstQueue.shift();
-      }
-      state.correctBurstQueue.push({ text, tone, scale });
-    }
-
-    function triggerFestival() {
-      addRes(12);
-      const dock = document.getElementById('controlDock');
-      const pill = document.getElementById('threadPill');
-      if (dock) dock.classList.add('festival-active');
-      if (pill) pill.classList.add('festival-active');
-
-      clearTimeout(state.festivalTimeout);
-      state.festivalTimeout = setTimeout(() => {
-        if (dock) dock.classList.remove('festival-active');
-        if (pill) pill.classList.remove('festival-active');
-      }, 4400);
-
-      spawnDanmaku('★ 祭りだワッショイ！！スレ住民総出でお祝い中 ★', { tone: 'gold', scale: 'lg', fixed: true });
-      spawnAA('wasshoi', 18, 90);
-      ['ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!', '祭りだワッショイ！！', '888888888888', 'うおおおおおおお！！'].forEach((t) => {
-        enqueueCorrectBurstItem(t, 'rainbow', 'lg');
-      });
-    }
-
-    function triggerBatchComplete(total, ok) {
-      addRes(5);
-      const rate = total > 0 ? Math.round((ok / total) * 100) : 100;
-      spawnDanmaku(`★ まとめて丸つけ完了！（${total}問中 ${ok}問正解 / ${rate}%） ★`, {
-        tone: rate >= 80 ? 'gold' : 'emerald',
-        scale: 'lg',
-        fixed: true
-      });
-      spawnAA('saitenKanryo', 19, 150);
-      enqueueCorrectBurstItem(
-        rate >= 80 ? '高正答率キタコレ！！88888888' : 'まとめて採点乙！復習で完璧になるぞ',
-        rate >= 80 ? 'gold' : 'cyan',
-        'md'
-      );
-    }
-
-    function onSolvedPress() {
-      if (state.pendingCount === 0) {
-        state.batchStartSize = 0;
-        state.batchOkCount = 0;
-      }
-      state.pendingCount += 1;
-      state.batchStartSize += 1;
-      state.solvedSession += 1;
-      state.solvedToday += 1;
-
-      addRes(2);
-      advanceTicketProgress();
-      syncMyUserToFirebase();
-
-      spawnDanmaku(pickRandomUnique(COMMENT_POOLS.solve), { tone: 'amber', scale: 'md' });
-      if (state.solvedSession > 0 && state.solvedSession % 15 === 0) {
-        spawnAA('clap8888', 23, 180);
+        state.ticketProgress = 0;
       }
     }
-
-    function onCorrectPress() {
-      let finishedBatch = false;
-      let batchTotal = 0;
-      let batchOk = 0;
-
-      if (state.pendingCount > 0) {
-        state.pendingCount -= 1;
-        state.batchOkCount += 1;
-        if (state.pendingCount === 0 && state.batchStartSize >= 1) {
-          finishedBatch = true;
-          batchTotal = state.batchStartSize;
-          batchOk = state.batchOkCount;
-          state.batchStartSize = 0;
-          state.batchOkCount = 0;
-        }
-      } else {
-        state.solvedSession += 1;
-        state.solvedToday += 1;
-        advanceTicketProgress();
-      }
-
-      state.okCount += 1;
-      state.streak += 1;
-      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-
-      addRes(3);
-      saveDailyLocal();
-      updateCountersAndIndicators();
-      syncMyUserToFirebase();
-
-      if (finishedBatch && batchTotal >= 2) {
-        triggerBatchComplete(batchTotal, batchOk);
-        return;
-      }
-
-      if (Math.random() < 0.07) {
-        triggerFestival();
-        return;
-      }
-
-      // 1発目だけ即反応（0〜60ms）で流し、2発目以降は時間差キューへ積んで「ト・ト・トン」と排出
-      const firstLine = pickRandomUnique(COMMENT_POOLS.correct);
-      spawnDanmaku(firstLine, {
-        tone: state.streak >= 3 ? 'gold' : 'default',
-        scale: 'lg',
-        delay: Math.floor(Math.random() * 65)
-      });
-
-      const extraCount = state.streak >= 5 ? 3 : 2;
-      for (let i = 0; i < extraCount; i++) {
-        const line = state.streak >= 4 && i === 0
-          ? `${state.streak}連続正解キタコレ！！勢い止まらなくて草`
-          : pickRandomUnique(COMMENT_POOLS.correct);
-        const tone = i === 0 ? 'cyan' : (state.streak >= 3 ? 'gold' : 'default');
-        enqueueCorrectBurstItem(line, tone, 'md');
-      }
-
-      // キューの次回排出時刻が未設定なら 280〜420ms 後に設定
-      const now = performance.now();
-      if (state.nextBurstDrainTs <= now) {
-        state.nextBurstDrainTs = now + 280 + Math.random() * 140;
-      }
-
-      if (state.streak === 3) spawnAA('giko', null, 220);
-      else if (state.streak === 5) spawnAA('yaruo', null, 240);
-      else if (state.streak === 7) spawnAA('banzai', 21, 200);
-      else if (state.streak === 10) spawnAA('majiKami', 22, 220);
-      else if (state.okCount > 0 && state.okCount % 10 === 0 && !state.triggeredOkMilestones.has(state.okCount)) {
-        state.triggeredOkMilestones.add(state.okCount);
-        spawnAA('monaa', null, 260);
+    enqueueCorrectDanmaku();
+  } else if (kind === "ng") {
+    state.ngCount += 1;
+    state.streakOk = 0;
+    if (state.ungradedCount > 0) {
+      state.ungradedCount -= 1;
+    } else {
+      state.ticketProgress += 1;
+      if (state.ticketProgress >= 5) {
+        state.tickets += 1;
+        state.ticketProgress = 0;
       }
     }
+    spawnDanmaku(getContextualLine("wrong"), { sizePx: 16 });
+    advanceResCount(1);
+  }
+  updateActionCounts();
+  saveState();
+  syncUserPresence();
+}
 
-    function onIncorrectPress() {
-      let finishedBatch = false;
-      let batchTotal = 0;
-      let batchOk = 0;
+// =========================================================================
+// Firebase Realtime Database 同期
+// =========================================================================
+const usersRef = ref(db, "users");
+const myUserRef = ref(db, `users/${state.uid}`);
+const messagesRef = ref(db, "messages");
 
-      if (state.pendingCount > 0) {
-        state.pendingCount -= 1;
-        if (state.pendingCount === 0 && state.batchStartSize >= 1) {
-          finishedBatch = true;
-          batchTotal = state.batchStartSize;
-          batchOk = state.batchOkCount;
-          state.batchStartSize = 0;
-          state.batchOkCount = 0;
-        }
-      } else {
-        state.solvedSession += 1;
-        state.solvedToday += 1;
-        advanceTicketProgress();
-      }
+function syncUserPresence() {
+  const status = isRunning ? "studying" : "idle";
+  set(ref(db, `users/${state.uid}`), {
+    uid: state.uid,
+    nick: state.nick,
+    status,
+    todaySec: state.todaySec,
+    resCount: state.resCount,
+    updatedAt: serverTimestamp()
+  }).catch(() => {});
+}
 
-      state.ngCount += 1;
-      state.streak = 0;
+onValue(ref(db, ".info/connected"), (snap) => {
+  const connected = Boolean(snap.val());
+  document.getElementById("connDot").classList.toggle("online", connected);
+});
 
-      addRes(1);
-      saveDailyLocal();
-      updateCountersAndIndicators();
-      syncMyUserToFirebase();
+onValue(usersRef, (snap) => {
+  peersMap = snap.val() || {};
+  renderPeers();
+});
 
-      if (finishedBatch && batchTotal >= 2) {
-        triggerBatchComplete(batchTotal, batchOk);
-        return;
-      }
-
-      spawnDanmaku(pickRandomUnique(COMMENT_POOLS.wrong), { tone: 'default', scale: 'md' });
-      if (Math.random() < 0.34) {
-        const aaChoices = ['shobon', 'shii', 'yukkuri'];
-        spawnAA(aaChoices[Math.floor(Math.random() * aaChoices.length)], null, 180);
-      }
+let initialMsgLoaded = false;
+onValue(messagesRef, (snap) => {
+  const val = snap.val() || {};
+  if (!initialMsgLoaded) {
+    initialMsgLoaded = true;
+    return;
+  }
+  const list = Object.values(val);
+  if (!list.length) return;
+  const latest = list[list.length - 1];
+  if (latest && latest.fromUid !== state.uid) {
+    const targetedToMe = !latest.toUid || latest.toUid === "ALL" || latest.toUid === state.uid;
+    if (targetedToMe) {
+      triggerIncomingPeerMessage(latest);
     }
-
-    function onBackgroundTap(clientX, clientY) {
-      addRes(2);
-      const ring = document.createElement('div');
-      ring.className = 'ripple-ring';
-      ring.style.left = `${clientX}px`;
-      ring.style.top = `${clientY}px`;
-      document.body.appendChild(ring);
-      ring.addEventListener('animationend', () => ring.remove());
-
-      for (let i = 0; i < 3; i++) {
-        spawnDanmaku(pickRandomUnique(COMMENT_POOLS.tap), {
-          tone: i === 0 ? 'cyan' : i === 1 ? 'gold' : 'subtle',
-          scale: i === 0 ? 'lg' : 'md',
-          delay: i * 170
-        });
-      }
-      if (Math.random() < 0.28) {
-        const tapAAs = ['ocha', 'ouenSquad', 'fightingPose', 'yaranaio', 'keirei'];
-        spawnAA(tapAAs[Math.floor(Math.random() * tapAAs.length)], null, 200);
-      }
-    }
-
-    // =========================================================================
-    // 節目時報チェック（10分 / 30分 / 45分 / 60分 / 90分）
-    // =========================================================================
-    function checkTimeSignals() {
-      const sec = state.currentSessionSec;
-      const milestones = [
-        { sec: 600,  label: '【定期】>>1が10分突破した模様！完全に軌道に乗ったお', aa: 'shakiinLine', tone: 'gold' },
-        { sec: 1800, label: '【定期】>>1が30分突破した模様！後半戦も安定稼働中だお', aa: 'ocha', tone: 'gold' },
-        { sec: 2700, label: '【定期】>>1が45分突破！！60分（1時間）までラストスパート', aa: 'fightingPose', tone: 'amber' },
-        { sec: 3600, label: '【祝・60分突破】>>1が1時間完走達成！！鉄人の領域へ突入', aa: 'legend60', tone: 'gold' },
-        { sec: 5400, label: '【神話】>>1が90分（1時間半）突破！！大学講義1コマ完走レベル', aa: 'keirei', tone: 'red' }
-      ];
-
-      for (const m of milestones) {
-        if (sec >= m.sec && !state.triggeredTimeSignals.has(m.sec)) {
-          state.triggeredTimeSignals.add(m.sec);
-          addRes(8);
-          const titleEl = document.getElementById('threadTitle');
-          if (titleEl) {
-            const partSuffix = state.threadPart >= 2 ? ` Part.${state.threadPart}` : '';
-            titleEl.textContent = `${m.label}${partSuffix}`;
-          }
-          spawnDanmaku(m.label, { tone: m.tone, scale: 'lg', fixed: true });
-          spawnAA(m.aa, 20, 180);
-        }
-      }
-    }
-
-    // =========================================================================
-    // タイマー制御
-    // =========================================================================
-    function togglePlayPause() {
-      state.isRunning = !state.isRunning;
-      const iconPlay = document.getElementById('iconPlay');
-      const iconPause = document.getElementById('iconPause');
-      const statusDot = document.getElementById('statusDot');
-      const focusTimer = document.getElementById('focusTimer');
-
-      if (state.isRunning) {
-        state.sessionBaseSec = state.currentSessionSec;
-        state.todayBaseSec = state.todayTotalSec;
-        state.sessionStartedAt = Date.now();
-
-        iconPlay.classList.add('hidden');
-        iconPause.classList.remove('hidden');
-        statusDot.className = 'w-2 h-2 rounded-full rec-dot-active shrink-0';
-        focusTimer.classList.remove('text-zinc-400');
-        focusTimer.classList.add('text-[#F5F5F5]');
-        requestWakeLock();
-        addRes(1);
-
-        spawnDanmaku(
-          state.currentSessionSec === 0
-            ? '勉強スレ立てたお！まずはウォーミングアップだお (｀・ω・´)'
-            : '>>1が帰ってきたぞおおお！！再始動だお',
-          { tone: 'red', scale: 'md' }
-        );
-      } else {
-        state.sessionBaseSec = state.currentSessionSec;
-        state.todayBaseSec = state.todayTotalSec;
-        state.sessionStartedAt = 0;
-
-        iconPlay.classList.remove('hidden');
-        iconPause.classList.add('hidden');
-        statusDot.className = 'w-2 h-2 rounded-full bg-[#F59E0B] shrink-0';
-        focusTimer.classList.remove('text-[#F5F5F5]');
-        focusTimer.classList.add('text-zinc-400');
-        releaseWakeLock();
-        saveDailyLocal();
-
-        spawnDanmaku('いったん休憩タイム！水分補給するお (っ´ω`c)', { tone: 'subtle', scale: 'md' });
-      }
-
-      updateThreadStatus();
-      syncMyUserToFirebase();
-      renderPeerList();
-    }
-
-    function resetSession() {
-      state.isRunning = false;
-      state.currentSessionSec = 0;
-      state.sessionBaseSec = 0;
-      state.sessionStartedAt = 0;
-      state.todayBaseSec = state.todayTotalSec;
-      state.solvedSession = 0;
-      state.pendingCount = 0;
-      state.batchStartSize = 0;
-      state.batchOkCount = 0;
-      state.okCount = 0;
-      state.ngCount = 0;
-      state.streak = 0;
-      state.bestStreak = 0;
-      state.resNumber = 1;
-      state.threadPart = 1;
-      state.ambientElapsed = 0;
-      state.correctBurstQueue = [];
-      state.triggeredTimeSignals.clear();
-      state.triggeredOkMilestones.clear();
-
-      releaseWakeLock();
-      document.getElementById('iconPlay').classList.remove('hidden');
-      document.getElementById('iconPause').classList.add('hidden');
-      document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-zinc-600 shrink-0';
-
-      const focusTimer = document.getElementById('focusTimer');
-      focusTimer.textContent = '00:00';
-      focusTimer.classList.remove('text-[#F5F5F5]');
-      focusTimer.classList.add('text-zinc-400');
-
-      updateCountersAndIndicators();
-      syncMyUserToFirebase();
-      renderPeerList();
-      showToast('セッションをリセットしました（TODAY累計とIDは保持）');
-      spawnDanmaku('新スレ立て直し完了！TODAY累計時間はそのまま継続中だお', { tone: 'subtle', scale: 'sm' });
-    }
-
-    function setupHoldToReset() {
-      const btn = document.getElementById('resetBtn');
-      const circle = document.getElementById('resetProgressCircle');
-      const circumference = 100.53;
-      const holdDuration = 800;
-      let holdStart = 0;
-      let rafId = null;
-
-      function cancelHold() {
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = null;
-        holdStart = 0;
-        if (circle) circle.style.strokeDashoffset = circumference;
-      }
-
-      function tickHold(now) {
-        if (!holdStart) return;
-        const progress = Math.min((now - holdStart) / holdDuration, 1);
-        if (circle) circle.style.strokeDashoffset = circumference * (1 - progress);
-        if (progress >= 1) {
-          cancelHold();
-          resetSession();
-        } else {
-          rafId = requestAnimationFrame(tickHold);
-        }
-      }
-
-      btn.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        holdStart = performance.now();
-        rafId = requestAnimationFrame(tickHold);
-      });
-      btn.addEventListener('pointerup', (e) => { e.stopPropagation(); cancelHold(); });
-      btn.addEventListener('pointerleave', cancelHold);
-      btn.addEventListener('pointercancel', cancelHold);
-      btn.addEventListener('click', (e) => e.stopPropagation());
-    }
-
-    // =========================================================================
-    // UI レンダリング（1000レス無限カウント＆Part.2〜表示対応）
-    // =========================================================================
-    function updateProfileUI() {
-      const badge = document.getElementById('myIdBadgeText');
-      const modalId = document.getElementById('modalUserIdDisplay');
-      const nickInput = document.getElementById('nicknameInput');
-
-      const label = state.myName ? `${state.myName} (${state.myId.slice(0, 4)})` : `ID:${state.myId}`;
-      if (badge) badge.textContent = label;
-      if (modalId) modalId.textContent = `ID:${state.myId}`;
-      if (nickInput) nickInput.value = state.myName;
-    }
-
-    function updateConnectionStatusUI() {
-      const headerDot = document.getElementById('headerConnDot');
-      const fbDot = document.getElementById('fbStatusDot');
-      const fbText = document.getElementById('fbStatusText');
-      const errBanner = document.getElementById('fbErrorBanner');
-
-      if (state.isConnected && !state.fbError) {
-        if (headerDot) headerDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
-        if (fbDot) fbDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-        if (fbText) {
-          fbText.textContent = 'LIVE';
-          fbText.className = 'text-emerald-300 font-bold';
-        }
-      } else {
-        if (headerDot) headerDot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0';
-        if (fbDot) fbDot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-500';
-        if (fbText) {
-          fbText.textContent = 'OFFLINE';
-          fbText.className = 'text-zinc-400';
-        }
-      }
-
-      if (errBanner) {
-        if (state.fbError) {
-          errBanner.textContent = state.fbError;
-          errBanner.classList.remove('hidden');
-        } else {
-          errBanner.classList.add('hidden');
-        }
-      }
-    }
-
-    function updateThreadStatus() {
-      const countEl = document.getElementById('threadCount');
-      const titleEl = document.getElementById('threadTitle');
-      if (!countEl || !titleEl) return;
-
-      // 1000上限を撤廃し、そのまま無限カウント（[1001], [1002]...）
-      countEl.textContent = `[${state.resNumber}]`;
-
-      const score =
-        (state.solvedSession * 1.2) +
-        (state.okCount * 2) +
-        (state.bestStreak * 1.5) +
-        Math.floor(state.currentSessionSec / 28) +
-        (state.isRunning ? 1 : 0);
-
-      let chosen = THREAD_STAGES[0].title;
-      for (const stage of THREAD_STAGES) {
-        if (score >= stage.minScore) chosen = stage.title;
-        else break;
-      }
-
-      // 1000レス突破後は Part.2, Part.3... を末尾に自動付与
-      const partLabel = state.threadPart >= 2 ? ` Part.${state.threadPart}` : '';
-      titleEl.textContent = `${chosen}${partLabel}`;
-    }
-
-    function updateCountersAndIndicators() {
-      const totalGraded = state.okCount + state.ngCount;
-      const rateStr = totalGraded === 0 ? '--%' : `${Math.round((state.okCount / totalGraded) * 100)}%`;
-
-      document.getElementById('solvedCount').textContent = String(state.solvedSession);
-      document.getElementById('okCount').textContent = String(state.okCount);
-      document.getElementById('ngCount').textContent = String(state.ngCount);
-      document.getElementById('rateValue').textContent = rateStr;
-      document.getElementById('todayTotalValue').textContent = formatHM(state.todayTotalSec);
-
-      const bottomDots = document.getElementById('ticketMeterDots')?.children;
-      const drawerDots = document.getElementById('drawerTicketDots')?.children;
-      for (let i = 0; i < 5; i++) {
-        const isLit = i < state.ticketProgress;
-        if (bottomDots && bottomDots[i]) {
-          bottomDots[i].className = isLit
-            ? 'w-2 h-2 rounded-full bg-[#F5F5F5] shadow-[0_0_6px_rgba(255,255,255,0.65)] transition-all duration-300'
-            : 'w-2 h-2 rounded-full bg-white/15 transition-all duration-300';
-        }
-        if (drawerDots && drawerDots[i]) {
-          drawerDots[i].className = isLit
-            ? 'w-2.5 h-2.5 rounded-full bg-[#F59E0B] shadow-[0_0_6px_#F59E0B] transition-all duration-300'
-            : 'w-2.5 h-2.5 rounded-full bg-white/15 transition-all duration-300';
-        }
-      }
-
-      const ticketBadge = document.getElementById('statusTicketBadge');
-      const ticketCountEl = document.getElementById('statusTicketCount');
-      if (ticketBadge && ticketCountEl) {
-        ticketCountEl.textContent = String(state.tickets);
-        if (state.tickets > 0) {
-          ticketBadge.classList.remove('hidden');
-          ticketBadge.classList.add('flex');
-          ticketBadge.className = `flex items-center gap-1 font-mono-num text-xs sm:text-sm font-bold ${
-            state.tickets >= 3 ? 'text-[#D71921]' : 'text-[#F59E0B]'
-          }`;
-        } else {
-          ticketBadge.classList.add('hidden');
-          ticketBadge.classList.remove('flex');
-        }
-      }
-
-      const pendingBadge = document.getElementById('pendingBadge');
-      const pendingValue = document.getElementById('pendingCountValue');
-      if (pendingBadge && pendingValue) {
-        pendingValue.textContent = String(state.pendingCount);
-        if (state.pendingCount > 0) {
-          pendingBadge.classList.remove('hidden');
-          pendingBadge.classList.add('flex');
-        } else {
-          pendingBadge.classList.add('hidden');
-          pendingBadge.classList.remove('flex');
-        }
-      }
-
-      const drawerTicketCount = document.getElementById('drawerTicketCount');
-      const drawerStatus = document.getElementById('drawerTicketStatusText');
-      const sendBtn = document.getElementById('sendPeerMsgBtn');
-      const lockHint = document.getElementById('ticketLockHint');
-      const remaining = 5 - state.ticketProgress;
-
-      if (drawerTicketCount) drawerTicketCount.textContent = `✉ ${state.tickets}`;
-      if (drawerStatus) drawerStatus.textContent = `あと${remaining}問で +1`;
-
-      if (sendBtn && lockHint) {
-        const canSend = state.tickets >= 1;
-        sendBtn.disabled = !canSend;
-        lockHint.textContent = canSend
-          ? `送信可能（残りチケット: ${state.tickets}枚 / 送信で1枚消費）`
-          : `あと${remaining}問で送信可`;
-        lockHint.className = canSend
-          ? 'mt-1.5 text-[11px] font-ndot text-[#F59E0B]'
-          : 'mt-1.5 text-[11px] font-ndot text-zinc-500';
-      }
-
-      updateThreadStatus();
-    }
-
-    // =========================================================================
-    // 並走ピア一覧レンダリング（勉強中 → オンライン待機 → オフライン残留）
-    // =========================================================================
-    function computePeerView(peer) {
-      const now = Date.now();
-      const isSelf = peer.id === state.myId;
-      const lastUpdated = typeof peer.lastUpdated === 'number' ? peer.lastUpdated : 0;
-      const isFresh = lastUpdated > 0 ? (now - lastUpdated) <= STALE_OFFLINE_MS : true;
-      const isLiveOnline = isSelf ? state.isConnected : (Boolean(peer.online) && isFresh);
-      const isStudying = isSelf ? state.isRunning : (isLiveOnline && Boolean(peer.studying));
-
-      let liveSessionSec = Number(peer.currentSessionSec) || 0;
-      let liveTodaySec = (peer.todayKey === state.todayKey) ? (Number(peer.todayTotalSec) || 0) : 0;
-
-      if (isSelf) {
-        liveSessionSec = state.currentSessionSec;
-        liveTodaySec = state.todayTotalSec;
-      } else if (isStudying && typeof peer.sessionStartedAt === 'number' && peer.sessionStartedAt > 0) {
-        const delta = Math.max(0, Math.min(43200, Math.floor((now - peer.sessionStartedAt) / 1000)));
-        const baseSession = Number(peer.sessionBaseSec) || 0;
-        liveSessionSec = Math.max(liveSessionSec, baseSession + delta);
-        if (peer.todayKey === state.todayKey) {
-          const addedSinceSync = Math.max(0, liveSessionSec - (Number(peer.currentSessionSec) || 0));
-          liveTodaySec = (Number(peer.todayTotalSec) || 0) + addedSinceSync;
-        }
-      }
-
-      const rank = isStudying ? 0 : (isLiveOnline ? 1 : 2);
-
-      return {
-        id: peer.id,
-        name: peer.name || '',
-        isSelf,
-        isLiveOnline,
-        isStudying,
-        rank,
-        liveSessionSec,
-        liveTodaySec,
-        solvedToday: (peer.todayKey === state.todayKey) ? (Number(peer.solvedToday) || 0) : 0
-      };
-    }
-
-    function updateSelectedTargetUI() {
-      const labelEl = document.getElementById('selectedPeerLabel');
-      const allBtn = document.getElementById('selectAllTargetBtn');
-      const allCheck = document.getElementById('allTargetCheck');
-
-      if (state.selectedTargetId === 'ALL') {
-        if (labelEl) labelEl.textContent = 'ALL';
-        if (allBtn) allBtn.className = 'nothing-btn mt-3 w-full flex items-center justify-between px-3.5 py-2 rounded-2xl border border-[#D71921] bg-[#D71921]/10 text-xs font-mono-num text-white';
-        if (allCheck) allCheck.classList.remove('hidden');
-      } else {
-        const target = state.peersMap[state.selectedTargetId];
-        const targetName = target ? (target.name ? `${target.name} (${target.id.slice(0, 4)})` : `ID:${target.id}`) : `ID:${state.selectedTargetId}`;
-        if (labelEl) labelEl.textContent = targetName;
-        if (allBtn) allBtn.className = 'nothing-btn mt-3 w-full flex items-center justify-between px-3.5 py-2 rounded-2xl border border-white/15 bg-white/[0.03] hover:border-white/35 text-xs font-mono-num text-zinc-300';
-        if (allCheck) allCheck.classList.add('hidden');
-      }
-    }
-
-    function renderPeerList() {
-      const container = document.getElementById('peerListContainer');
-      const countEl = document.getElementById('studyingPeerCount');
-      const dotEl = document.getElementById('peerStudyingDot');
-
-      const merged = { ...state.peersMap };
-      merged[state.myId] = {
-        id: state.myId,
-        name: state.myName,
-        online: state.isConnected,
-        studying: state.isRunning,
-        currentSessionSec: state.currentSessionSec,
-        todayTotalSec: state.todayTotalSec,
-        todayKey: state.todayKey,
-        solvedToday: state.solvedToday,
-        lastUpdated: Date.now()
-      };
-
-      const views = Object.values(merged)
-        .filter(u => u && u.id)
-        .map(computePeerView)
-        .sort((a, b) => {
-          if (a.rank !== b.rank) return a.rank - b.rank;
-          if (a.isStudying && b.isStudying) return b.liveSessionSec - a.liveSessionSec;
-          return b.liveTodaySec - a.liveTodaySec;
-        });
-
-      const studyingCount = views.filter(v => v.isStudying).length;
-      if (countEl) countEl.textContent = String(studyingCount);
-      if (dotEl) {
-        dotEl.className = studyingCount > 0
-          ? 'w-2 h-2 rounded-full rec-dot-active'
-          : 'w-2 h-2 rounded-full bg-zinc-500';
-      }
-
-      if (!container) return;
-
-      if (views.length === 0) {
-        container.innerHTML = `
-          <div class="py-10 text-center font-ndot text-xs text-zinc-500">
-            接続中の並走メンバーを読み込み中...
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = views.map(v => {
-        const displayName = v.name
-          ? `${v.name} (${v.id.slice(0, 4)})`
-          : `ID:${v.id}`;
-        const isSelected = !v.isSelf && state.selectedTargetId === v.id;
-
-        const dotClass = v.isStudying
-          ? 'w-2 h-2 rounded-full rec-dot-active shrink-0'
-          : (v.isLiveOnline
-              ? 'w-2 h-2 rounded-full bg-white/45 shrink-0'
-              : 'w-2 h-2 rounded-full bg-zinc-700 shrink-0');
-
-        const cardStyle = v.isSelf
-          ? 'border-white/25 bg-white/[0.06] cursor-default'
-          : isSelected
-            ? 'border-[#D71921] bg-[#D71921]/12'
-            : v.isLiveOnline
-              ? 'border-white/12 bg-white/[0.03] hover:border-white/35'
-              : 'border-white/[0.07] bg-white/[0.015] opacity-55 hover:opacity-85 hover:border-white/25';
-
-        const statusRight = v.isStudying
-          ? `<span class="text-[#F5F5F5] font-bold">${formatClockSession(v.liveSessionSec)}</span>`
-          : (v.isLiveOnline
-              ? '<span class="text-zinc-400">IDLE</span>'
-              : '<span class="text-zinc-500">OFFLINE</span>');
-
-        const tag = v.isSelf ? 'div' : 'button';
-        const btnAttr = v.isSelf ? '' : `type="button" data-peer-id="${escapeHtml(v.id)}"`;
-
-        return `
-          <${tag} ${btnAttr}
-            class="${v.isSelf ? '' : 'peer-select-card'} w-full text-left p-3 rounded-2xl border transition-all ${cardStyle}">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="${dotClass}"></span>
-                <span class="font-ndot text-xs ${v.isLiveOnline || v.isSelf ? 'text-white' : 'text-zinc-400'} truncate">
-                  ${escapeHtml(displayName)}
-                </span>
-                ${v.isSelf ? '<span class="px-1.5 py-0.5 rounded bg-white/10 font-mono-num text-[9px] text-zinc-300 shrink-0">YOU</span>' : ''}
-              </div>
-              <span class="font-mono-num text-[11px] shrink-0">${statusRight}</span>
-            </div>
-            <div class="flex items-center justify-between text-[11px] font-mono-num text-zinc-400 pl-4">
-              <span>TODAY ${formatHM(v.liveTodaySec)}</span>
-              <span>✓ ${v.solvedToday}</span>
-            </div>
-          </${tag}>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.peer-select-card').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const pid = btn.getAttribute('data-peer-id');
-          if (!pid || pid === state.myId) return;
-          state.selectedTargetId = (state.selectedTargetId === pid) ? 'ALL' : pid;
-          updateSelectedTargetUI();
-          renderPeerList();
-        });
-      });
-
-      updateSelectedTargetUI();
-    }
-
-    function renderMyLogList() {
-      const container = document.getElementById('myLogListContainer');
-      if (!container) return;
-
-      if (state.myLogs.length === 0) {
-        container.innerHTML = `
-          <div class="py-12 text-center font-ndot text-xs text-zinc-500 leading-relaxed">
-            まだリアルレスの履歴はありません。<br/>
-            5問解くとチケットが1枚貯まり、<br/>
-            並走仲間へレスを送れます。
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = state.myLogs.map(item => {
-        const isSentByMe = item.fromId === state.myId;
-        const isDirect = item.toId && item.toId !== 'ALL';
-        const senderLabel = item.fromName
-          ? `${item.fromName} (${item.fromId.slice(0, 4)})`
-          : `ID:${item.fromId}`;
-        const targetLabel = isDirect
-          ? (item.toName ? `${item.toName} (${item.toId.slice(0, 4)})` : `ID:${item.toId}`)
-          : 'ALL';
-
-        return `
-          <div class="p-3 rounded-2xl border ${isSentByMe ? 'border-white/15 bg-white/[0.03]' : 'border-white/30 bg-white/[0.07]'}">
-            <div class="flex items-center justify-between gap-2 text-[10px] font-mono-num mb-1.5">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="px-1.5 py-0.5 rounded font-bold shrink-0 ${
-                  isDirect ? 'bg-[#D71921] text-white' : 'bg-white/15 text-zinc-200'
-                }">${isDirect ? 'DIRECT' : 'ALL'}</span>
-                ${isSentByMe ? '<span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 shrink-0">SENT</span>' : ''}
-                <span class="${isSentByMe ? 'text-zinc-400' : 'text-[#F59E0B] font-bold'} truncate">
-                  ${isSentByMe ? `→ ${escapeHtml(targetLabel)}` : escapeHtml(senderLabel)}
-                </span>
-              </div>
-              <span class="text-zinc-500 shrink-0">${escapeHtml(formatTimeHHMM(item.createdAt))}</span>
-            </div>
-            <div class="font-ndot text-xs sm:text-sm text-[#F5F5F5] break-words leading-snug">
-              ${escapeHtml(item.text)}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // Firebase Realtime Database 接続・プレゼンス同期・リアルタイムメッセージ購読
-    // =========================================================================
-    function buildMyUserPayload() {
-      return {
-        id: state.myId,
-        name: state.myName,
-        online: true,
-        studying: state.isRunning,
-        currentSessionSec: state.currentSessionSec,
-        sessionBaseSec: state.sessionBaseSec,
-        sessionStartedAt: state.isRunning ? state.sessionStartedAt : 0,
-        todayTotalSec: state.todayTotalSec,
-        todayKey: state.todayKey,
-        solvedToday: state.solvedToday,
-        lastUpdated: serverTimestamp()
-      };
-    }
-
-    function syncMyUserToFirebase() {
-      if (!state.db || !state.myId) return;
-      try {
-        const userRef = ref(state.db, `users/${state.myId}`);
-        update(userRef, buildMyUserPayload()).catch((err) => {
-          handleFirebaseError(err);
-        });
-      } catch (err) {
-        handleFirebaseError(err);
-      }
-    }
-
-    function handleFirebaseError(err) {
-      const code = err?.code || '';
-      if (code.includes('PERMISSION_DENIED') || String(err?.message || '').toLowerCase().includes('permission')) {
-        state.fbError = 'Firebase権限エラー：Databaseの「ルール」期限を確認してください（ローカル勉強機能は継続中）';
-      } else {
-        state.fbError = '同期一時停止中（ローカル保存は継続しています）';
-      }
-      updateConnectionStatusUI();
-    }
-
-    function initFirebase() {
-      try {
-        const app = initializeApp(firebaseConfig);
-        state.db = getDatabase(app);
-
-        const connectedRef = ref(state.db, '.info/connected');
-        onValue(connectedRef, (snap) => {
-          const connected = snap.val() === true;
-          state.isConnected = connected;
-          if (connected) {
-            state.fbError = '';
-            const myRef = ref(state.db, `users/${state.myId}`);
-            onDisconnect(myRef).update({
-              online: false,
-              studying: false,
-              lastUpdated: serverTimestamp()
-            }).then(() => {
-              set(myRef, buildMyUserPayload()).catch(handleFirebaseError);
-            }).catch(handleFirebaseError);
-          }
-          updateConnectionStatusUI();
-          renderPeerList();
-        }, (err) => {
-          handleFirebaseError(err);
-        });
-
-        const usersRef = ref(state.db, 'users');
-        onValue(usersRef, (snap) => {
-          state.peersMap = snap.val() || {};
-          state.fbError = '';
-          updateConnectionStatusUI();
-          renderPeerList();
-        }, (err) => {
-          handleFirebaseError(err);
-        });
-
-        const messagesQuery = query(ref(state.db, 'messages'), limitToLast(60));
-
-        setTimeout(() => {
-          state.initialMessagesSynced = true;
-        }, 1800);
-
-        onChildAdded(messagesQuery, (snap) => {
-          const key = snap.key;
-          const msg = snap.val();
-          if (!key || !msg || !msg.text) return;
-
-          const isRelevant =
-            msg.toId === 'ALL' ||
-            msg.toId === state.myId ||
-            msg.fromId === state.myId;
-          if (!isRelevant) return;
-
-          const alreadySeen = state.seenLogKeys.has(key);
-          const createdTs = typeof msg.createdAt === 'number' ? msg.createdAt : Date.now();
-
-          if (!alreadySeen) {
-            state.seenLogKeys.add(key);
-            const logEntry = {
-              fbKey: key,
-              fromId: String(msg.fromId || 'unknown'),
-              fromName: String(msg.fromName || ''),
-              toId: String(msg.toId || 'ALL'),
-              toName: String(msg.toName || ''),
-              text: String(msg.text),
-              dayKey: String(msg.dayKey || state.todayKey),
-              createdAt: createdTs
-            };
-
-            state.myLogs.push(logEntry);
-            state.myLogs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            if (state.myLogs.length > 80) state.myLogs = state.myLogs.slice(0, 80);
-            saveMyLogsLocal();
-            renderMyLogList();
-
-            const isFreshLiveArrival =
-              state.initialMessagesSynced || createdTs >= (state.bootTimestamp - 5000);
-
-            if (msg.fromId !== state.myId && isFreshLiveArrival) {
-              spawnVipHumanCapsule(logEntry);
-
-              const logDrawer = document.getElementById('logDrawer');
-              if (logDrawer && logDrawer.classList.contains('translate-x-full')) {
-                state.unreadLogs += 1;
-                const badge = document.getElementById('unreadLogBadge');
-                if (badge) badge.classList.remove('hidden');
-              }
-            }
-          }
-        }, (err) => {
-          handleFirebaseError(err);
-        });
-
-        setInterval(() => {
-          if (state.isConnected) {
-            syncMyUserToFirebase();
-          }
-        }, 15000);
-
-      } catch (err) {
-        handleFirebaseError(err);
-      }
-    }
-
-    async function sendPeerMessage() {
-      const input = document.getElementById('peerMsgInput');
-      const text = (input?.value || '').trim().slice(0, 24);
-      if (!text) return;
-      if (state.tickets < 1) {
-        showToast(`あと${5 - state.ticketProgress}問解くと送信できます`, true);
-        return;
-      }
-      if (!state.db || !state.isConnected) {
-        showToast('オフラインのため送信できません', true);
-        return;
-      }
-
-      const targetId = state.selectedTargetId || 'ALL';
-      const targetUser = targetId !== 'ALL' ? state.peersMap[targetId] : null;
-      const targetName = targetUser ? (targetUser.name || '') : '';
-
-      try {
-        const msgRef = ref(state.db, 'messages');
-        await push(msgRef, {
-          fromId: state.myId,
-          fromName: state.myName,
-          toId: targetId,
-          toName: targetName,
-          text,
-          dayKey: state.todayKey,
-          createdAt: serverTimestamp()
-        });
-
-        state.tickets = Math.max(0, state.tickets - 1);
-        saveDailyLocal();
-        updateCountersAndIndicators();
-
-        input.value = '';
-        document.getElementById('charCounter').textContent = '0/24';
-        const label = targetId === 'ALL' ? 'ALL' : (targetName || `ID:${targetId}`);
-        showToast(`${label} へレスを送信しました`);
-      } catch (err) {
-        handleFirebaseError(err);
-        showToast('送信に失敗しました（Firebaseルールを確認してください）', true);
-      }
-    }
-
-    // =========================================================================
-    // メイン時計・タイマー・弾幕ループ（正解時間差キュー排出込み）
-    // =========================================================================
-    function updateClockUI() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const week = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][now.getDay()];
-
-      document.getElementById('dateText').textContent = `${yyyy}.${mm}.${dd} ${week}`;
-      document.getElementById('clockMain').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      document.getElementById('clockSec').textContent = String(now.getSeconds()).padStart(2, '0');
-    }
-
-    function mainLoop(timestamp) {
-      if (!state.lastTickTs) state.lastTickTs = timestamp;
-      const deltaMs = timestamp - state.lastTickTs;
-
-      if (deltaMs >= 1000) {
-        const steps = Math.floor(deltaMs / 1000);
-        state.lastTickTs += steps * 1000;
-
-        updateClockUI();
-
-        const latestDayKey = getStudyDayKey();
-        if (latestDayKey !== state.todayKey) {
-          state.todayKey = latestDayKey;
-          state.todayTotalSec = 0;
-          state.todayBaseSec = 0;
-          state.solvedToday = 0;
-          saveDailyLocal();
-          syncMyUserToFirebase();
-          updateCountersAndIndicators();
-        }
-
-        if (state.isRunning && state.sessionStartedAt > 0) {
-          const activeDelta = Math.max(0, Math.floor((Date.now() - state.sessionStartedAt) / 1000));
-          state.currentSessionSec = state.sessionBaseSec + activeDelta;
-          state.todayTotalSec = state.todayBaseSec + activeDelta;
-
-          document.getElementById('focusTimer').textContent = formatClockSession(state.currentSessionSec);
-          document.getElementById('todayTotalValue').textContent = formatHM(state.todayTotalSec);
-
-          checkTimeSignals();
-          if (state.currentSessionSec % 10 === 0) saveDailyLocal();
-          if (state.currentSessionSec % 20 === 0) updateThreadStatus();
-        }
-
-        const peerDrawer = document.getElementById('peerDrawer');
-        if (peerDrawer && !peerDrawer.classList.contains('translate-x-full')) {
-          renderPeerList();
-        }
-      }
-
-      // 正解（○）バーストキューの時間差排出（約280ms〜460ms間隔で1つずつ流し団子防止）
-      if (state.correctBurstQueue.length > 0 && timestamp >= state.nextBurstDrainTs) {
-        const item = state.correctBurstQueue.shift();
-        spawnDanmaku(item.text, {
-          tone: item.tone,
-          scale: item.scale,
-          delay: 0
-        });
-        state.nextBurstDrainTs = timestamp + 280 + Math.random() * 180;
-      }
-
-      // AI定期弾幕
-      if (state.isRunning && performance.now() >= state.aiPauseUntil) {
-        state.ambientElapsed += 16.6;
-        if (state.ambientElapsed >= state.nextAmbientDelay) {
-          state.ambientElapsed = 0;
-          state.nextAmbientDelay = 2100 + Math.random() * 2400;
-          addRes(1);
-          const pool = getPhaseAmbientPool();
-          spawnDanmaku(pickRandomUnique(pool), {
-            tone: Math.random() < 0.16 ? 'cyan' : 'default',
-            scale: 'md'
-          });
-        }
-      }
-
-      requestAnimationFrame(mainLoop);
-    }
-
-    function copyIdToClipboard() {
-      const text = state.myId;
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      temp.style.position = 'fixed';
-      temp.style.opacity = '0';
-      document.body.appendChild(temp);
-      temp.focus();
-      temp.select();
-      let copied = false;
-      try {
-        copied = document.execCommand('copy');
-      } catch (e) {}
-      temp.remove();
-
-      if (copied) {
-        showToast(`ID:${text} をコピーしました`);
-      } else {
-        showToast(`ID:${text}`);
-      }
-    }
-
-    function setupUIEvents() {
-      const peerDrawer = document.getElementById('peerDrawer');
-      const logDrawer = document.getElementById('logDrawer');
-      const profileModal = document.getElementById('profileModal');
-
-      function closeDrawers() {
-        peerDrawer.classList.add('translate-x-full');
-        logDrawer.classList.add('translate-x-full');
-      }
-
-      document.getElementById('togglePeerBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isClosed = peerDrawer.classList.contains('translate-x-full');
-        closeDrawers();
-        if (isClosed) {
-          renderPeerList();
-          updateCountersAndIndicators();
-          peerDrawer.classList.remove('translate-x-full');
-        }
-      });
-
-      document.getElementById('closePeerDrawerBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        peerDrawer.classList.add('translate-x-full');
-      });
-
-      document.getElementById('selectAllTargetBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.selectedTargetId = 'ALL';
-        updateSelectedTargetUI();
-        renderPeerList();
-      });
-
-      document.getElementById('toggleLogBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isClosed = logDrawer.classList.contains('translate-x-full');
-        closeDrawers();
-        if (isClosed) {
-          state.unreadLogs = 0;
-          document.getElementById('unreadLogBadge').classList.add('hidden');
-          renderMyLogList();
-          logDrawer.classList.remove('translate-x-full');
-        }
-      });
-
-      document.getElementById('closeLogDrawerBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        logDrawer.classList.add('translate-x-full');
-      });
-
-      document.getElementById('clearLogBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.myLogs = [];
-        saveMyLogsLocal();
-        renderMyLogList();
-        showToast('ローカルのログ表示をクリアしました');
-      });
-
-      document.getElementById('profileBadgeBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        updateProfileUI();
-        profileModal.classList.remove('hidden');
-        profileModal.classList.add('flex');
-      });
-
-      document.getElementById('closeProfileModalBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        profileModal.classList.add('hidden');
-        profileModal.classList.remove('flex');
-      });
-
-      document.getElementById('copyIdBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        copyIdToClipboard();
-      });
-
-      document.getElementById('skipProfileBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.myName = '';
-        saveProfileLocal();
-        updateProfileUI();
-        syncMyUserToFirebase();
-        renderPeerList();
-        profileModal.classList.add('hidden');
-        profileModal.classList.remove('flex');
-      });
-
-      document.getElementById('saveProfileBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const input = document.getElementById('nicknameInput');
-        state.myName = (input.value || '').trim().slice(0, 10);
-        saveProfileLocal();
-        updateProfileUI();
-        syncMyUserToFirebase();
-        renderPeerList();
-        profileModal.classList.add('hidden');
-        profileModal.classList.remove('flex');
-        showToast('プロフィールを保存しました');
-      });
-
-      const msgInput = document.getElementById('peerMsgInput');
-      const charCounter = document.getElementById('charCounter');
-
-      msgInput.addEventListener('input', () => {
-        charCounter.textContent = `${msgInput.value.length}/24`;
-      });
-
-      msgInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.isComposing) {
-          e.preventDefault();
-          sendPeerMessage();
-        }
-      });
-
-      document.querySelectorAll('.preset-res-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const preset = btn.getAttribute('data-preset') || '';
-          msgInput.value = preset;
-          charCounter.textContent = `${preset.length}/24`;
-        });
-      });
-
-      document.getElementById('sendPeerMsgBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        sendPeerMessage();
-      });
-
-      [peerDrawer, logDrawer, profileModal].forEach(el => {
-        el.addEventListener('click', (e) => e.stopPropagation());
-      });
-
-      document.getElementById('playPauseBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        togglePlayPause();
-      });
-
-      document.getElementById('solvedBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        onSolvedPress();
-      });
-
-      document.getElementById('okBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        onCorrectPress();
-      });
-
-      document.getElementById('ngBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        onIncorrectPress();
-      });
-
-      document.body.addEventListener('click', (e) => {
-        if (e.target.closest('button') || e.target.closest('aside') || e.target.closest('#profileModal')) return;
-        const peerOpen = !peerDrawer.classList.contains('translate-x-full');
-        const logOpen = !logDrawer.classList.contains('translate-x-full');
-        if (peerOpen || logOpen) {
-          closeDrawers();
-          return;
-        }
-        onBackgroundTap(e.clientX, e.clientY);
-      });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadLocalState();
-      updateProfileUI();
-      updateClockUI();
-      updateCountersAndIndicators();
-      renderPeerList();
-      renderMyLogList();
-      setupHoldToReset();
-      setupUIEvents();
-      initFirebase();
-
-      if (state.isFirstVisit) {
-        const modal = document.getElementById('profileModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      spawnDanmaku(pickRandomUnique(COMMENT_POOLS.idle), { tone: 'subtle', scale: 'md', delay: 260 });
-      requestAnimationFrame(mainLoop);
+  }
+});
+
+function renderPeers() {
+  const container = document.getElementById("peerList");
+  const allSelected = state.selectedPeerId === "ALL";
+  let html = `
+    <div class="peer-card ${allSelected ? "selected" : ""}" data-peer="ALL">
+      <div><strong>ALL（全員へ送信）</strong></div>
+      <span class="peer-status studying">BROADCAST</span>
+    </div>
+  `;
+
+  const entries = Object.values(peersMap)
+    .filter((u) => u && u.uid && u.uid !== state.uid)
+    .sort((a, b) => {
+      const rank = (u) => u.status === "studying" ? 0 : (u.status === "idle" ? 1 : 2);
+      return rank(a) - rank(b);
     });
-  </script>
+
+  for (const u of entries) {
+    const isSel = state.selectedPeerId === u.uid;
+    const stClass = u.status === "studying" ? "studying" : (u.status === "idle" ? "idle" : "");
+    const stText = u.status === "studying" ? "勉強中" : (u.status === "idle" ? "待機中" : "オフライン");
+    html += `
+      <div class="peer-card ${isSel ? "selected" : ""}" data-peer="${escapeHtml(u.uid)}">
+        <div>
+          <strong>${escapeHtml(u.nick || u.uid)}</strong>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--ink-muted);">ID:${escapeHtml(u.uid)} · TODAY ${formatHHMM(u.todaySec || 0)}</div>
+        </div>
+        <span class="peer-status ${stClass}">${stText}</span>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
+  container.querySelectorAll(".peer-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      state.selectedPeerId = card.dataset.peer;
+      saveState();
+      renderPeers();
+    });
+  });
+}
+
+function sendTicketMessage() {
+  if (state.tickets <= 0) return;
+  const input = document.getElementById("msgInput");
+  const text = (input.value || "").trim().slice(0, 24);
+  if (!text) return;
+
+  state.tickets -= 1;
+  updateActionCounts();
+  saveState();
+
+  const target = state.selectedPeerId || "ALL";
+  push(messagesRef, {
+    fromUid: state.uid,
+    fromNick: state.nick,
+    toUid: target,
+    text,
+    createdAt: serverTimestamp()
+  }).catch(() => {});
+
+  appendLog({
+    direction: `OUT→${target}`,
+    author: `${state.nick} (${state.uid})`,
+    text,
+    ts: Date.now()
+  });
+
+  spawnDanmaku(text, { sizePx: 16, speedSec: 6.5 });
+  advanceResCount(1);
+  input.value = "";
+}
+
+// =========================================================================
+// タイマー・UI更新ループ
+// =========================================================================
+function formatMMSS(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function formatHHMM(sec) {
+  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
+function updateTopBar() {
+  const currentDay = getStudyDayKey();
+  if (state.dayKey !== currentDay) {
+    state.dayKey = currentDay;
+    state.todaySec = 0;
+    state.resCount = 1;
+    state.lastMilestonePart = 1;
+  }
+
+  document.getElementById("myIdLabel").textContent = `ID:${state.uid}`;
+  document.getElementById("todayBadge").textContent = `TODAY ${formatHHMM(state.todaySec)}`;
+  document.getElementById("resCounter").textContent = `[${state.resCount}]`;
+
+  const partNum = getPartNumber(state.resCount);
+  const baseTitle = CORPUS.threadTitles[titleIndex % CORPUS.threadTitles.length];
+  document.getElementById("threadTitle").textContent = `${baseTitle} Part.${partNum}`;
+}
+
+function updateActionCounts() {
+  document.getElementById("checkCountSub").textContent = String(state.checkCount);
+  document.getElementById("okCountSub").textContent = String(state.okCount);
+  document.getElementById("ngCountSub").textContent = String(state.ngCount);
+  document.getElementById("comboSub").textContent = `未採点: ${state.ungradedCount} | 連続○: ${state.streakOk}`;
+
+  const tBtn = document.getElementById("ticketBtn");
+  tBtn.disabled = state.tickets <= 0;
+  document.getElementById("ticketCountSub").textContent = `${state.tickets}枚 (${state.ticketProgress}/5)`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+// 1秒毎のタイマー＆自動実況
+setInterval(() => {
+  if (isRunning) {
+    sessionSec += 1;
+    state.todaySec += 1;
+    document.getElementById("timerClock").textContent = formatMMSS(sessionSec);
+
+    // 60分突破の節目演出
+    if (sessionSec === 3600) {
+      spawnDanmaku(CORPUS.aaList[4], { isAA: true, speedSec: 11 });
+      spawnDanmaku("60分（1時間）完走おめでとう！！", { sizePx: 18, speedSec: 6.5 });
+      advanceResCount(1);
+    }
+
+    if (sessionSec % 15 === 0) {
+      updateTopBar();
+      saveState();
+      syncUserPresence();
+    }
+
+    // VIP弾幕表示中はAI自動弾幕を2.5秒一時停止
+    if (Date.now() > vipPauseUntil && sessionSec % 6 === 0) {
+      const showAA = Math.random() < 0.08;
+      if (showAA) {
+        spawnDanmaku(pickFrom(CORPUS.aaList), { isAA: true, speedSec: 10.5 });
+      } else {
+        spawnDanmaku(getContextualLine("study"), {});
+      }
+      advanceResCount(1);
+    }
+  } else {
+    if (Date.now() > vipPauseUntil && Math.random() < 0.14) {
+      spawnDanmaku(getContextualLine("idle"), {});
+      advanceResCount(1);
+    }
+  }
+  document.getElementById("phaseLabel").textContent = getStudyPhaseText();
+}, 1000);
+
+// スレタイ定期ローテーション（45秒毎）
+setInterval(() => {
+  titleIndex += 1;
+  updateTopBar();
+}, 45000);
+
+// =========================================================================
+// イベントバインド
+// =========================================================================
+document.getElementById("startStopBtn").addEventListener("click", () => {
+  isRunning = !isRunning;
+  const btn = document.getElementById("startStopBtn");
+  const lbl = document.getElementById("startStopLabel");
+  const sub = document.getElementById("sessionStateSub");
+  if (isRunning) {
+    btn.classList.add("running");
+    lbl.textContent = "STOP";
+    sub.textContent = "集中中";
+    spawnDanmaku(getContextualLine("study"), { sizePx: 17 });
+    advanceResCount(1);
+  } else {
+    btn.classList.remove("running");
+    lbl.textContent = "START";
+    sub.textContent = "停止中";
+    saveState();
+  }
+  document.getElementById("phaseLabel").textContent = getStudyPhaseText();
+  syncUserPresence();
+});
+
+document.getElementById("checkBtn").addEventListener("click", () => consumeCheckUnit("check"));
+document.getElementById("okBtn").addEventListener("click", () => consumeCheckUnit("ok"));
+document.getElementById("ngBtn").addEventListener("click", () => consumeCheckUnit("ng"));
+document.getElementById("ticketBtn").addEventListener("click", sendTicketMessage);
+document.getElementById("sendMsgBtn").addEventListener("click", sendTicketMessage);
+
+document.getElementById("stageWrap").addEventListener("click", (e) => {
+  if (e.target.closest(".timer-hud")) return;
+  spawnDanmaku(getContextualLine("tap"), {});
+  advanceResCount(1);
+});
+
+const chips = ["おつかれ！", "いいペース！", "あとひと踏ん張り", "ナイス集中！", "休憩も大事よ"];
+const chipWrap = document.getElementById("quickChips");
+chips.forEach((c) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "phrase-chip";
+  b.textContent = c;
+  b.addEventListener("click", () => {
+    document.getElementById("msgInput").value = c;
+  });
+  chipWrap.appendChild(b);
+});
+
+// ドロワー開閉
+const peerDrawer = document.getElementById("peerDrawer");
+const logDrawer = document.getElementById("logDrawer");
+document.getElementById("peerBtn").addEventListener("click", () => {
+  peerDrawer.classList.toggle("open");
+  logDrawer.classList.remove("open");
+});
+document.getElementById("closePeerBtn").addEventListener("click", () => peerDrawer.classList.remove("open"));
+
+document.getElementById("logBtn").addEventListener("click", () => {
+  logDrawer.classList.toggle("open");
+  peerDrawer.classList.remove("open");
+  if (logDrawer.classList.contains("open")) {
+    unreadLog = false;
+    document.getElementById("unreadDot").classList.remove("show");
+  }
+});
+document.getElementById("closeLogBtn").addEventListener("click", () => logDrawer.classList.remove("open"));
+
+// プロフィールモーダル
+const profileModal = document.getElementById("profileModal");
+document.getElementById("profileBtn").addEventListener("click", () => {
+  document.getElementById("nickInput").value = state.nick;
+  document.getElementById("idInput").value = state.uid;
+  profileModal.classList.add("open");
+});
+document.getElementById("cancelProfileBtn").addEventListener("click", () => profileModal.classList.remove("open"));
+document.getElementById("saveProfileBtn").addEventListener("click", () => {
+  const newNick = (document.getElementById("nickInput").value || "").trim().slice(0, 14) || "名無しの勉強勢";
+  const rawId = (document.getElementById("idInput").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  if (rawId.length >= 4) {
+    state.uid = rawId;
+  }
+  state.nick = newNick;
+  saveState();
+  updateTopBar();
+  syncUserPresence();
+  profileModal.classList.remove("open");
+});
+
+// 初期描画
+updateTopBar();
+updateActionCounts();
+renderLogs();
+syncUserPresence();
+</script>
 </body>
 </html>
