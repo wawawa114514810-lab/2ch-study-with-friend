@@ -68,8 +68,8 @@
     .clock-backdrop {
       background: radial-gradient(
         ellipse at center,
-        rgba(0, 0, 0, 0.82) 0%,
-        rgba(0, 0, 0, 0.48) 52%,
+        rgba(0, 0, 0, 0.84) 0%,
+        rgba(0, 0, 0, 0.5) 52%,
         rgba(0, 0, 0, 0) 76%
       );
     }
@@ -89,7 +89,7 @@
 
     @keyframes aaFlow {
       0%   { transform: translate3d(102vw, 0, 0); }
-      100% { transform: translate3d(-190%, 0, 0); }
+      100% { transform: translate3d(-195%, 0, 0); }
     }
 
     @keyframes fixedBanner {
@@ -99,15 +99,15 @@
       100% { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
     }
 
-    /* 新着リアルレス受信時の画面端「チカッ」マイクロフラッシュ（約480ms） */
+    /* 新着リアルレス受信時の画面端「チカッ」マイクロフラッシュ（480ms） */
     @keyframes screenEdgeFlash {
       0% {
         box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0);
       }
       22% {
         box-shadow:
-          inset 0 0 26px 2px rgba(255, 255, 255, 0.48),
-          inset 0 0 3px 1px rgba(255, 255, 255, 0.88);
+          inset 0 0 28px 2px rgba(255, 255, 255, 0.52),
+          inset 0 0 4px 1px rgba(255, 255, 255, 0.92);
       }
       100% {
         box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0);
@@ -136,7 +136,7 @@
       animation: borderFestival 0.8s linear infinite !important;
     }
 
-    /* AI自動弾幕ノード（時計 z-30 の背後 z-20 を控えめな透過で通過） */
+    /* AI自動弾幕ノード */
     .danmaku-node {
       position: absolute;
       left: 0;
@@ -145,7 +145,7 @@
       letter-spacing: 0.04em;
       pointer-events: none;
       will-change: transform;
-      opacity: 0.76;
+      opacity: 0.78;
       text-shadow:
         -1.5px -1.5px 0 #000000,
          1.5px -1.5px 0 #000000,
@@ -170,9 +170,9 @@
       gap: 10px;
       padding: 7px 18px;
       border-radius: 9999px;
-      background: rgba(12, 12, 12, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.95), 0 0 18px rgba(215, 25, 33, 0.28);
+      background: rgba(12, 12, 12, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.95), 0 0 18px rgba(215, 25, 33, 0.3);
       animation-name: vipDanmakuFlow;
       animation-timing-function: linear;
       animation-fill-mode: forwards;
@@ -183,7 +183,7 @@
       left: 0;
       pointer-events: none;
       will-change: transform;
-      opacity: 0.86;
+      opacity: 0.88;
       text-shadow:
         -1.5px -1.5px 0 #000000,
          1.5px -1.5px 0 #000000,
@@ -209,16 +209,16 @@
         -2px  2px 0 #000000,
          2px  2px 0 #000000,
          0px  4px  18px rgba(0, 0, 0, 0.98);
-      animation: fixedBanner 3.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fixedBanner 3.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .tone-gold    { color: #FDE047; opacity: 0.92; filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.4)); }
-    .tone-red     { color: #D71921; opacity: 0.94; filter: drop-shadow(0 0 10px rgba(215, 25, 33, 0.5)); }
-    .tone-amber   { color: #F59E0B; opacity: 0.92; filter: drop-shadow(0 0 9px rgba(245, 158, 11, 0.4)); }
-    .tone-cyan    { color: #67E8F9; opacity: 0.88; filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.3)); }
-    .tone-emerald { color: #6EE7B7; opacity: 0.9;  filter: drop-shadow(0 0 8px rgba(110, 231, 183, 0.3)); }
-    .tone-rainbow { opacity: 0.94; animation: danmakuFlow linear forwards, festivalHue 1.1s linear infinite; }
-    .aa-rainbow   { opacity: 0.94; animation: aaFlow linear forwards, festivalHue 1.2s linear infinite; }
+    .tone-gold    { color: #FDE047; opacity: 0.94; filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.42)); }
+    .tone-red     { color: #D71921; opacity: 0.95; filter: drop-shadow(0 0 10px rgba(215, 25, 33, 0.52)); }
+    .tone-amber   { color: #F59E0B; opacity: 0.93; filter: drop-shadow(0 0 9px rgba(245, 158, 11, 0.42)); }
+    .tone-cyan    { color: #67E8F9; opacity: 0.9;  filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.32)); }
+    .tone-emerald { color: #6EE7B7; opacity: 0.92; filter: drop-shadow(0 0 8px rgba(110, 231, 183, 0.32)); }
+    .tone-rainbow { opacity: 0.95; animation: danmakuFlow linear forwards, festivalHue 1.1s linear infinite; }
+    .aa-rainbow   { opacity: 0.95; animation: aaFlow linear forwards, festivalHue 1.2s linear infinite; }
 
     @keyframes recPulse {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -256,7 +256,6 @@
       transform: scale(0.93);
     }
 
-    /* スライドドロワー内スクロールバー */
     .nothing-scroll::-webkit-scrollbar {
       width: 4px;
     }
@@ -277,13 +276,11 @@
   <!-- 全画面弾幕・AA・VIPカプセルレイヤー -->
   <div id="danmakuStage" class="fixed inset-0 pointer-events-none overflow-hidden z-20"></div>
 
-  <!-- トースト通知（コピー完了やFirebase警告用・alert未使用） -->
+  <!-- トースト通知 -->
   <div id="toastContainer" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2"></div>
 
   <!-- =========================================================================
        上部ヘッダーバー
-       - 左側：iPadブラウザの閉じるボタンを確実に避ける余白（pl-16 / sm:pl-20）
-       - 右側：ワイド2chスレタイバー ＋ PEER / LOG トグルボタン
        ========================================================================= -->
   <header class="relative z-40 flex items-center justify-between gap-2.5 pl-16 sm:pl-20 pr-3.5 sm:pr-6 pt-3.5 sm:pt-5">
     <!-- 左側グループ：0.8秒長押しリセット ＋ 自分のIDバッジ -->
@@ -300,7 +297,7 @@
         </svg>
       </button>
 
-      <!-- コンパクトID / 表示名バッジ（タップでプロフィール設定モーダル） -->
+      <!-- コンパクトID / 表示名バッジ -->
       <button id="profileBadgeBtn" type="button" aria-label="User Identity"
               class="nothing-btn flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-black/85 hover:border-white/40 text-xs font-mono-num text-zinc-200 max-w-[165px] sm:max-w-[200px]">
         <span id="headerConnDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0 transition-colors"></span>
@@ -308,11 +305,10 @@
       </button>
     </div>
 
-    <!-- 右側グループ：ワイド2chスレタイピル ＋ PEER ＋ LOG -->
+    <!-- 右側グループ：ワイド2chスレタイピル（1000超無限カウント＆Part.2〜自動昇格）＋ PEER ＋ LOG -->
     <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
-      <!-- ワイド2ch動的スレタイピル -->
       <div id="threadPill"
-           class="hidden sm:flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-black/85 backdrop-blur-sm max-w-[min(62vw,680px)] min-w-0 pointer-events-none transition-colors duration-300">
+           class="hidden sm:flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-black/85 backdrop-blur-sm max-w-[min(62vw,700px)] min-w-0 pointer-events-none transition-colors duration-300">
         <span id="statusDot" class="w-2 h-2 rounded-full bg-zinc-600 shrink-0"></span>
         <span id="threadCount" class="font-mono-num text-xs text-[#D71921] font-bold shrink-0">[1]</span>
         <span id="threadTitle" class="font-ndot text-xs text-zinc-200 truncate">
@@ -341,16 +337,14 @@
   </header>
 
   <!-- =========================================================================
-       中央：黄金比配置（画面高さの約56%〜58%付近・少し下寄り）の時計＆タイマー
+       中央：時計＆集中セッションタイマー
        ========================================================================= -->
   <main class="relative z-30 flex-1 flex flex-col items-center justify-center px-4 sm:px-10 pt-14 sm:pt-20 landscape:pt-16 pointer-events-none">
     <div class="clock-backdrop px-10 sm:px-16 py-6 sm:py-8 rounded-full flex flex-col items-center">
-      <!-- 日付 -->
       <div id="dateText" class="font-ndot text-xs sm:text-sm tracking-[0.28em] text-zinc-400 uppercase mb-1 sm:mb-2">
         2026.12.01 TUE
       </div>
 
-      <!-- 大型デジタル時計（HH:MM + 赤いSS） -->
       <div class="relative flex items-baseline justify-center drop-shadow-[0_6px_30px_rgba(0,0,0,0.98)]">
         <div id="clockMain" class="font-mono-num font-light text-6xl sm:text-8xl md:text-9xl landscape:text-7xl md:landscape:text-8xl tracking-tight text-[#F5F5F5] leading-none">
           00:00
@@ -360,7 +354,6 @@
         </div>
       </div>
 
-      <!-- Nothing OS ドットディバイダー -->
       <div class="flex items-center gap-1.5 my-3.5 sm:my-5 landscape:my-3 opacity-65">
         <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
         <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
@@ -369,7 +362,6 @@
         <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
       </div>
 
-      <!-- 集中セッションタイマー -->
       <div id="focusTimer" class="font-ndot text-3xl sm:text-5xl landscape:text-4xl text-zinc-400 tracking-[0.14em] transition-colors duration-300 drop-shadow-[0_4px_24px_rgba(0,0,0,0.98)]">
         00:00
       </div>
@@ -380,15 +372,12 @@
        下部：ミニマルステータスピル ＆ 幾何学アイコンドック
        ========================================================================= -->
   <footer class="relative z-40 flex flex-col items-center px-4 sm:px-10 pb-5 sm:pb-7 landscape:pb-5 gap-3.5">
-    <!-- ステータスピル：正答率 / 5問チケットゲージ / ✉チケット / ✓未採点 / TODAY累計 -->
     <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-1.5 rounded-full bg-black/85 border border-white/15 backdrop-blur-sm pointer-events-none">
-      <!-- 正答率 -->
       <div class="flex items-center gap-1.5 font-mono-num text-xs sm:text-sm text-zinc-200">
         <span class="w-1.5 h-1.5 rounded-full bg-[#F5F5F5]/80"></span>
         <span id="rateValue">--%</span>
       </div>
 
-      <!-- 5問チケット進捗ドットマトリクス（● ● ● ○ ○） -->
       <div class="flex items-center gap-1.5 pl-1 border-l border-white/10" id="ticketMeterDots" title="5問で1レスチケット">
         <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
         <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
@@ -397,28 +386,23 @@
         <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
       </div>
 
-      <!-- チケット保有バッジ（✉ N：1枚以上でアンバー/レッド点灯） -->
       <div id="statusTicketBadge" class="hidden items-center gap-1 font-mono-num text-xs sm:text-sm text-[#F59E0B] font-bold">
         <span>✉</span>
         <span id="statusTicketCount">0</span>
       </div>
 
-      <!-- 未採点ストックバッジ（✓ N：1問以上でアンバー点灯） -->
       <div id="pendingBadge" class="hidden items-center gap-1 font-mono-num text-xs sm:text-sm text-[#F59E0B] border-l border-white/15 pl-3">
         <span>✓</span>
         <span id="pendingCountValue">0</span>
       </div>
 
-      <!-- 本日の累計勉強時間（TODAY HH:MM / 朝4:00リセット） -->
       <div class="flex items-center gap-1.5 font-mono-num text-xs sm:text-sm text-zinc-200 border-l border-white/15 pl-3">
         <span class="text-[10px] tracking-widest text-zinc-400">TODAY</span>
         <span id="todayTotalValue" class="text-[#F5F5F5] font-bold">00:00</span>
       </div>
     </div>
 
-    <!-- メイン操作ドック（完全アイコンUI：▶/❚❚ ＋ ✓ / ○ / ×） -->
     <div class="flex items-center justify-center gap-6 sm:gap-10">
-      <!-- 再生 / 一時停止（白円形プライマリボタン） -->
       <button id="playPauseBtn" type="button" aria-label="Play or Pause"
               class="nothing-btn w-14 h-14 sm:w-16 sm:h-16 p-3.5 sm:p-4 rounded-full bg-[#F5F5F5] text-black hover:bg-zinc-200 flex items-center justify-center shadow-lg shadow-white/10 shrink-0">
         <svg id="iconPlay" class="w-5 h-5 sm:w-6 sm:h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
@@ -430,9 +414,7 @@
         </svg>
       </button>
 
-      <!-- 右ドック：✓ 解いた / ○ 正解 / × 不正解 -->
       <div id="controlDock" class="flex items-center gap-2.5 sm:gap-4 px-3.5 sm:px-4 py-2 rounded-full border border-white/15 bg-black/85 backdrop-blur-md">
-        <!-- ✓ 解いた（未採点プール追加） -->
         <button id="solvedBtn" type="button" aria-label="Solve"
                 class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-amber-400/15 hover:border-amber-400/50 flex items-center gap-2.5 sm:gap-3.5 group">
           <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#F59E0B] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -441,7 +423,6 @@
           <span id="solvedCount" class="font-ndot text-lg sm:text-xl text-zinc-100">0</span>
         </button>
 
-        <!-- ○ 正解 -->
         <button id="okBtn" type="button" aria-label="Correct"
                 class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.15] hover:border-white/50 flex items-center gap-2.5 sm:gap-3.5 group">
           <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#F5F5F5] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -450,7 +431,6 @@
           <span id="okCount" class="font-ndot text-lg sm:text-xl text-[#F5F5F5]">0</span>
         </button>
 
-        <!-- × 不正解 -->
         <button id="ngBtn" type="button" aria-label="Incorrect"
                 class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-[#D71921]/15 hover:border-[#D71921]/55 flex items-center gap-2.5 sm:gap-3.5 group">
           <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#D71921] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -469,7 +449,6 @@
   <aside id="peerDrawer"
          class="fixed top-0 right-0 h-full w-80 sm:w-96 max-w-[92vw] z-50 bg-black/95 border-l border-white/15 backdrop-blur-xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 cursor-default">
     <div class="flex flex-col min-h-0 flex-1">
-      <!-- ヘッダー ＆ LIVE / OFFLINE 接続ステータス -->
       <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
         <div class="flex items-center gap-2.5">
           <span class="font-mono-num text-sm tracking-widest text-white">PEERS</span>
@@ -484,10 +463,8 @@
         </button>
       </div>
 
-      <!-- Firebase エラー通知エリア（権限エラー時のみ表示） -->
       <div id="fbErrorBanner" class="hidden mt-3 p-2.5 rounded-2xl border border-[#D71921]/50 bg-[#D71921]/10 text-[11px] font-ndot text-red-200"></div>
 
-      <!-- 送信チケットパネル（5問＝1チケット） -->
       <div class="mt-3.5 p-3 rounded-2xl border border-white/15 bg-white/[0.03]">
         <div class="flex items-center justify-between text-xs font-mono-num mb-1.5">
           <span class="text-zinc-400">TICKET (5Q = 1)</span>
@@ -505,27 +482,21 @@
         </div>
       </div>
 
-      <!-- 宛先 ALL 選択ボタン -->
       <button id="selectAllTargetBtn" type="button"
               class="nothing-btn mt-3 w-full flex items-center justify-between px-3.5 py-2 rounded-2xl border border-[#D71921] bg-[#D71921]/10 text-xs font-mono-num text-white">
         <span>TO: ALL PEERS (全員へ送信)</span>
         <span id="allTargetCheck" class="text-[10px] text-[#D71921] font-bold">SELECTED</span>
       </button>
 
-      <!-- リアルタイム並走メンバー一覧（勉強中 → オンライン待機 → オフライン残留） -->
-      <div id="peerListContainer" class="mt-3 flex-1 overflow-y-auto nothing-scroll space-y-2 pr-1">
-        <!-- Firebase users/ データから動的描画 -->
-      </div>
+      <div id="peerListContainer" class="mt-3 flex-1 overflow-y-auto nothing-scroll space-y-2 pr-1"></div>
     </div>
 
-    <!-- レス送信パネル（チケット1枚以上でアンロック） -->
     <div class="pt-3.5 mt-3 border-t border-white/15">
       <div class="flex items-center justify-between text-xs font-mono-num text-zinc-400 mb-2">
         <span class="truncate">TO: <strong id="selectedPeerLabel" class="text-white">ALL</strong></span>
         <span id="charCounter" class="shrink-0">0/24</span>
       </div>
 
-      <!-- 1タップ2ch定型句チップ -->
       <div class="flex flex-wrap gap-1.5 mb-2.5">
         <button type="button" data-preset="がんばれやｗ" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">がんばれやｗ</button>
         <button type="button" data-preset="神ペース" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">神ペース</button>
@@ -535,7 +506,6 @@
         <button type="button" data-preset="おつ" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">おつ</button>
       </div>
 
-      <!-- 短文入力＋送信ボタン -->
       <div class="flex items-center gap-2">
         <input id="peerMsgInput" type="text" maxlength="24" placeholder="24文字以内でレス..."
                class="flex-1 min-w-0 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/15 text-xs font-ndot text-white placeholder-zinc-500 focus:outline-none focus:border-white/50" />
@@ -572,9 +542,7 @@
       </div>
     </div>
 
-    <div id="myLogListContainer" class="mt-3.5 flex-1 overflow-y-auto nothing-scroll space-y-2.5 pr-1">
-      <!-- リアルレス履歴を降順表示 -->
-    </div>
+    <div id="myLogListContainer" class="mt-3.5 flex-1 overflow-y-auto nothing-scroll space-y-2.5 pr-1"></div>
 
     <div class="pt-3 border-t border-white/15 text-[11px] font-ndot text-zinc-500">
       ※ 並走仲間からのリアルレスは画面上部の特別カプセルで流れ、ここへ自動保存されます。
@@ -597,7 +565,6 @@
         </button>
       </div>
 
-      <!-- 永続ID表示 ＋ コピーボタン -->
       <div class="p-3.5 rounded-2xl border border-white/15 bg-black mb-4 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="text-[10px] font-mono-num text-zinc-500 mb-0.5">PERMANENT ID</div>
@@ -609,7 +576,6 @@
         </button>
       </div>
 
-      <!-- 任意の表示名（最大10文字・スキップ可） -->
       <label for="nicknameInput" class="block text-xs font-ndot text-zinc-300 mb-1.5">
         表示名（任意・最大10文字 / 空欄ならIDのみ）
       </label>
@@ -661,18 +627,16 @@
       appId: "1:864890010923:web:dabc234de1ea53a276d96e"
     };
 
-    // ローカルストレージ永続化キー
     const STORAGE_KEYS = {
       PROFILE: 'nothing_study_profile_v2',
       DAILY: 'nothing_study_daily_v2',
       MY_LOG: 'nothing_study_mylog_v2'
     };
 
-    // オフライン判定しきい値（2分間更新がなければオフライン扱い）
     const STALE_OFFLINE_MS = 120000;
 
     // =========================================================================
-    // 日付キー（朝4:00切り替え）＆ 固有ID生成ユーティリティ
+    // ユーティリティ関数
     // =========================================================================
     function getStudyDayKey() {
       const now = new Date();
@@ -725,15 +689,13 @@
     }
 
     // =========================================================================
-    // アプリ全体ステート（ダミーピア一切なし・実データのみ）
+    // アプリ全体ステート（1000レス上限撤廃＆次スレPart.2〜自動昇格対応）
     // =========================================================================
     const state = {
-      // ユーザー永続情報
       myId: '',
       myName: '',
       isFirstVisit: false,
 
-      // セッション＆本日累計（朝4:00ロールオーバー）
       isRunning: false,
       currentSessionSec: 0,
       sessionBaseSec: 0,
@@ -742,7 +704,6 @@
       todayBaseSec: 0,
       todayKey: getStudyDayKey(),
 
-      // 問題・バッチ採点・5問チケット
       solvedSession: 0,
       solvedToday: 0,
       pendingCount: 0,
@@ -752,11 +713,12 @@
       ngCount: 0,
       streak: 0,
       bestStreak: 0,
-      ticketProgress: 0, // 0..4 (5で1チケット)
+      ticketProgress: 0,
       tickets: 0,
 
-      // スレッド・弾幕制御
+      // スレッド進行・無限レスカウント・Part番号
       resNumber: 1,
+      threadPart: 1,
       lastTickTs: 0,
       ambientElapsed: 0,
       nextAmbientDelay: 2200,
@@ -766,11 +728,15 @@
       festivalTimeout: null,
       wakeLock: null,
 
-      // Firebase リアルタイム同期ステート
+      // 正解（○）時の時間差ディレイキュー（団子防止）
+      correctBurstQueue: [],
+      nextBurstDrainTs: 0,
+
+      // Firebase 同期ステート
       db: null,
       isConnected: false,
       fbError: '',
-      peersMap: {}, // { [uid]: userRecord }
+      peersMap: {},
       selectedTargetId: 'ALL',
       myLogs: [],
       seenLogKeys: new Set(),
@@ -779,17 +745,16 @@
       initialMessagesSynced: false
     };
 
-    // レーン管理（0〜1はVIP専用上部帯、2〜18はAIランダム弾幕）
     const LANE_COUNT = 19;
     const laneTimestamps = new Array(LANE_COUNT).fill(0);
     let lastSelectedLane = -1;
 
-    // 直近18件の重複回避履歴
-    const RECENT_HISTORY_LIMIT = 18;
+    // 重複回避履歴を45件に拡大（1,080種プールと連動）
+    const RECENT_HISTORY_LIMIT = 45;
     const recentComments = [];
 
     // =========================================================================
-    // トースト表示（alert不使用）
+    // トースト・永続化・WakeLock
     // =========================================================================
     function showToast(message, isError = false) {
       const container = document.getElementById('toastContainer');
@@ -808,11 +773,7 @@
       }, 2200);
     }
 
-    // =========================================================================
-    // localStorage 永続化（ID・名前・TODAY累計・チケット・マイログ）
-    // =========================================================================
     function loadLocalState() {
-      // 1. プロフィール
       try {
         const prof = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || 'null');
         if (prof && prof.myId) {
@@ -830,7 +791,6 @@
         state.isFirstVisit = true;
       }
 
-      // 2. 本日の累計・チケット（朝4:00切り替え）
       const currentKey = getStudyDayKey();
       state.todayKey = currentKey;
       try {
@@ -854,7 +814,6 @@
       }
       saveDailyLocal();
 
-      // 3. マイログ
       try {
         const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.MY_LOG) || '[]');
         if (Array.isArray(logs)) {
@@ -895,9 +854,6 @@
       } catch (e) {}
     }
 
-    // =========================================================================
-    // Screen Wake Lock API（タイマー稼働中はiPad画面消灯を防止）
-    // =========================================================================
     async function requestWakeLock() {
       try {
         if ('wakeLock' in navigator && !state.wakeLock) {
@@ -925,11 +881,25 @@
     });
 
     // =========================================================================
-    // 2ch/5ch 文脈連動AI弾幕データベース（全9カテゴリ 30〜38種ずつ）
+    // 全13パート・合計1,080種超の2ch/5ch文脈連動セリフデータベース
     // =========================================================================
+    function buildExpandedPool(baseList, targetSize, leadFragments, tailFragments) {
+      const set = new Set(baseList);
+      let guard = 0;
+      while (set.size < targetSize && guard < 2500) {
+        guard++;
+        const lead = leadFragments[guard % leadFragments.length];
+        const tail = tailFragments[Math.floor(guard / leadFragments.length) % tailFragments.length];
+        if (lead && tail) {
+          set.add(`${lead}${tail}`);
+        }
+      }
+      return Array.from(set);
+    }
+
     const COMMENT_POOLS = {
-      // 1. 待機・アイドル状態（32種）
-      idle: [
+      // 1. 待機・アイドル状態（80種）
+      idle: buildExpandedPool([
         'wktk', 'スレ立てたお', '机に向かっただけで偉い', 'まずはスタート押そうぜ',
         '準備万端だな (｀・ω・´)', 'さあ始めるかお！', '1ゲット狙いの住民が待機中',
         '▶ 押したら実況スタートだお', '参考書開いただけでもう半分勝ち', '今日のノルマ軽く片付けようぜ',
@@ -940,11 +910,20 @@
         '（｀・ω・´）準備体操はOKかお？', '飲み物の準備はできたか？', '1ゲット！今日も応援するぞ',
         'スレ立て乙！さあ始めようぜ', '試験前の追い込みスレはここですか', '>>1がペンを握る瞬間を待機中',
         '今日やる範囲を決めただけでも優勝', 'ゆるく始めてガッツリ進める作戦だな', '静寂の勉強部屋いいな',
-        'さあ1問目を開こうぜ'
-      ],
+        'さあ1問目を開こうぜ', '机の上が片付いてて気合い感じる', '今日の自分との戦いが始まるお',
+        'スタート押す指の準備はいいか？', '問題集のしおり挟んだページから即スタートだな', 'コーヒー一口飲んだらスイッチONだお',
+        '周りのライバルが寝てる間に差をつけようぜ', '（　´∀｀）ゆっくりでいいから始めようか', 'タイマー起動待ちの住民たちが続々集合中',
+        'まずは例題1個だけ片付けるつもりでいこう', 'やる気はやり始めてから湧いてくるらしいぞ', '今日のゴール決めたら ▶ タップだお！'
+      ], 80, [
+        '机に座った時点で', '参考書を開いた>>1、', 'ペンを握った瞬間から', 'タイマー待機中のスレ民、',
+        '今日のノルマ確認よし、', '静かな闘志を秘めた>>1、', 'まずは1問だけ解くつもりで', '飲み物を横に置いたら'
+      ], [
+        'もう今日の勝利確定だお', 'wktkしながら開始を待ってるぞ', 'スタート押すだけで神展開になる',
+        'いつでも実況支援する準備できてるお', 'ここから一気に集中モードへ突入だな', '（｀・ω・´）バッチリ見守ってるぞ'
+      ]),
 
-      // 2. Phase 1：開始直後 0〜3分 ウォーミングアップ期（36種）
-      phase1: [
+      // 2. Phase 1：開始直後 0〜3分 ウォーミングアップ期（100種）
+      phase1: buildExpandedPool([
         'お、始まったか', 'まずは1問目だな', 'エンジン温めていこうぜ', '参考書開いただけで優勝',
         '最初の3分が一番えらい', 'よっしゃ実況スタートだお！', 'wktkが止まらない',
         '支援！まずは軽くウォームアップ', '1ゲット！！応援してるぞ', '導入クリアおめでとうｗ',
@@ -956,11 +935,23 @@
         'よし、まずは肩慣らしからだ', 'ページめくる音が聞こえてきそう', 'いい入り方してるじゃん',
         '最初の一歩がちゃんと踏み出せたな', '（　´∀｀）ゆっくりギア上げていこうぜ', 'ウォーミングアップ良好！',
         'まずは基礎のウォームアップだな', 'よしよし、いいスタートだお', 'この調子で最初の壁を越えよう',
-        'スタートボタンを押せた時点で勝ち組', 'まずは手を動かすところからだな'
-      ],
+        'スタートボタンを押せた時点で勝ち組', 'まずは手を動かすところからだな', 'シャーペンのノック音が心地いいお',
+        '最初の数行を読み始めた>>1を全力支援', 'スマホ封印完了！ここからが本番だ', '序盤の集中スイッチがカチッと入ったな',
+        '焦らず丁寧に問題文読んでいこうぜ', '初動のスムーズさが今日の実力を物語ってる', '実況スレ民も一緒にお茶飲みながら応援中',
+        '0分台を突破してしっかり前進してるぞ', 'まずは1問目の解法を思い出すところからだお', '脳内メモリが勉強モードに切り替わった音',
+        'いいぞ、余計な通知を忘れて没頭しようぜ', '最初の3分を制する者が今日を制す', '（｀・ω・´）b 導入バッチリだお！',
+        'この調子でまずは最初の10分を目指そう'
+      ], 100, [
+        'スタート直後の>>1、', '最初の3分を走り抜ける>>1、', '脳のアイドリング中の>>1、', '序盤のウォームアップで',
+        'ペンを動かし始めた瞬間、', '1ページ目に挑む>>1へ', '初動のハードルを越えた>>1、', '導入フェーズの集中力が',
+        '静かに1問目と向き合う姿、', '（　＾ω＾）開始早々から'
+      ], [
+        'すでに勝ち組のオーラ出てるお', 'いいリズムでギアが上がってきたな', 'スレ民一同が全力で保守支援するぞ',
+        'このまま作業興奮スイッチONだお', '焦らず自分のペースを掴んでいこう', '88888888！最高の滑り出しだな'
+      ]),
 
-      // 3. Phase 2：軌道期 3〜15分 リズム定着（36種）
-      phase2: [
+      // 3. Phase 2：軌道期 3〜15分 リズム定着（100種）
+      phase2: buildExpandedPool([
         'お、リズム出てきたな', 'いい感じのペース', 'スマホ触ってなくて偉い', '手が止まってないの強い',
         '順調に消化してて草', '完全に軌道に乗ったなこれ', '脳みそ温まってきた感じするな',
         'いいぞいいぞ、その調子だお！', '作業興奮スイッチ入ってきたな', '集中モードにシフトしつつある',
@@ -972,11 +963,23 @@
         '安定感あるペース配分だな', 'このテンポ維持できたら強いぞ', '目の前の問題にスッと入ってる感じある',
         '余計なこと考えず淡々と進めてるの偉い', '（｀・ω・´）よし、いい巡航速度だ', '順調そのものだな',
         'テンポ良く積み上がってるぞ', '勉強モードに完全に切り替わったな', 'よし、このまま15分の大台へ',
-        '集中エンジンが安定稼働し始めたお', 'コツコツが一番最強なんだよな'
-      ],
+        '集中エンジンが安定稼働し始めたお', 'コツコツが一番最強なんだよな', 'ノートの余白が計算式で埋まっていく快感',
+        '3分〜15分の黄金リズムに入ってるぞ', '雑念が消えて問題文だけが見えてる状態だな', 'いい巡航速度！このまま15分ライン突破しよう',
+        'ページをめくるテンポが一定で職人みたい', 'スマホの誘惑を完全に断ち切ってて強い', '脳の回転数がじわじわ上がってきてるのがわかる',
+        '一問一問への集中密度が高まってきたお', '（　＾ω＾）見てて気持ちいい進み具合だお', 'この巡航ペースなら今日のノルマ余裕で終わるぞ',
+        '思考のノイズが減ってクリアになってきたな', '手を動かし続けることで脳がどんどん冴えていく', '10分前後の壁も軽々と超えていくスタイル',
+        '地道な積み上げが確実に点数に直結するぞ'
+      ], 100, [
+        '巡航速度に入った>>1、', '完全に軌道へ乗った>>1、', 'リズムを掴んだこの時間帯、', '手が止まらない>>1の作業量、',
+        'スマホ封印して淡々と進む姿、', 'ノートが埋まっていくペースが', '脳みそが完全に温まった>>1、', '3分〜15分の安定フェーズで',
+        'ページめくるテンポが', '（｀・ω・´）いい流れに乗った>>1、'
+      ], [
+        'マジで安定感あって強いお', 'このまま15分のゾーン領域まで一直線だな', 'ライバルに確実に差をつけてるぞ',
+        '見てるスレ民まで集中してくるレベル', '一問ずつの吸収効率が最高潮だお', '888888！その調子で突き進め！'
+      ]),
 
-      // 4. Phase 3：ゾーン突入期 15〜30分 ガチ集中（36種）
-      phase3: [
+      // 4. Phase 3：ゾーン期 15〜29分 ガチ集中（100種）
+      phase3: buildExpandedPool([
         '驚異の集中力', '完全にゾーン入ったな', 'お前ら>>1を見習え', '集中力バケモノかよ',
         '>>1が本気出し始めた件', '15分超えてからが本番だよな', '静かな闘志を感じるお',
         '>>1の背中にオーラ見えてきた', '実況民も息を呑む集中力', '( ﾟдﾟ ) 完全にゾーン入ってる…',
@@ -988,48 +991,166 @@
         '完全に無双フェーズに入った模様', 'このまま30分コースいけそうだな', '>>1の集中力、分けてくれｗｗ',
         '静かに淡々と強いのが一番ヤバい', 'スレ住民が正座して見守っている件', '圧倒的な作業密度で草',
         '脳のメモリが試験範囲に100%割り当てられてる', '神回確定の空気感が出てきた', '（｀・ω・´）b 完璧なゾーンだお',
-        'ここまで深く潜れるの凄すぎ', '今日の仕上げモード入ったな'
+        'ここまで深く潜れるの凄すぎ', '今日の仕上げモード入ったな', '20分ラインも呼吸するように突破していくお',
+        '深い集中の海に潜って帰ってこない>>1', '外部の雑音が一切届かない無敵バリア展開中', '解法のひらめき速度が明らかに一段階上がった',
+        'この20分台の密度は普通の1時間に匹敵するぞ', '（ ﾟдﾟ）ぽかん…とするレベルの没頭ぶり', '机に向かい続ける姿勢そのものが美しい',
+        '30分の大台がもう目の前に見えてきたな！', '知識の点と点が線で繋がり始めてる感覚あるだろ', '一切の迷いなくペンが走り続けてて草',
+        'これぞ受験生・資格勢の理想形って感じだお', '25分経過！30分突破まであと少しだ踏ん張れ！', 'スレ民全員が>>1の集中力に敬礼してるぞ',
+        'このまま30分の壁をぶち抜こうぜ！！'
+      ], 100, [
+        '完全ゾーン突入中の>>1、', '15分〜29分の深い没入状態で', '脳内CPUが100%稼働してる>>1、', '周りの雑音が消えた>>1の集中力、',
+        'フロー状態に入ったこの時間帯、', '20分台を無双モードで駆け抜ける姿、', '静かに燃える>>1の闘志が', 'プロ受験生の風格を纏った>>1、',
+        '雑念ゼロの境地に達した>>1、', '( ﾟдﾟ ) 驚異の集中密度で'
+      ], [
+        'もはや誰にも止められない領域だお', 'そのまま30分の大台まで一気に突破しようぜ', 'スレ住民が息を呑んで見守ってるぞ',
+        '合格の二文字がはっきり見えてきたな', '8888888888！神スレ認定だお', 'この作業密度はマジで尊敬するレベル'
+      ]),
+
+      // 5. Phase 4：後半戦 30〜44分 持久戦突入（80種）
+      phase4_30: buildExpandedPool([
+        '30分超えキタコレ！！', '30分ぶっ通しとかガチ勢すぎる', 'ここからが本当の勝負所だお',
+        '30分の壁を軽々と超えていく>>1', '集中スタミナが化け物クラスで草', '30分経過！肩の力ちょっと抜いて深呼吸な',
+        '水分補給しつつ30分台も安定稼働中', '半時間ノンストップは立派すぎるぞ', '30分超えてもペース落ちないの強い',
+        'ここから45分ラインを目指す持久戦だな', '（｀・ω・´）30分突破おめでとうだお！', '学校の授業1コマ分に近づいてきたな',
+        '30分超えたあたりから記憶の定着が深まるぞ', 'スレ民一同、>>1の持久力に拍手8888', 'この粘り強さが本番の最後の一問で効くんだお',
+        '35分経過！まだ全然集中が切れてないの凄い', '目線を一瞬だけ遠くにやってリフレッシュするのもアリ', '30分台の安定感がベテランのそれ',
+        'じわじわと40分の大台が近づいてきたぞ', '姿勢をスッと正して後半戦も駆け抜けろ！', '（　´∀｀）30分超えの景色はどうだお？',
+        '前半戦の積み上げがデカすぎて草', '40分ライン突破が見えてきたな！', 'この時間帯まで残ってる>>1は本物だ',
+        '持久力と集中力の両立ができてて強い', '45分まであと少し！この調子でいこうぜ', '一口水飲んで脳に酸素送ってやろうお',
+        '30分〜44分の後半戦、完全に自分のペースだな', 'もうすぐ45分！1時間の背中が見えてきたぞ', '圧倒的な継続力にスレ住民が感動してる件'
+      ], 80, [
+        '30分の壁を突破した>>1、', '30分〜44分の持久戦フェーズで', '半時間ぶっ通しを成し遂げた>>1、', '後半戦に入ったこの時間帯も',
+        '集中スタミナお化けの>>1、', '肩の力を抜きつつ進む>>1、', '40分ライン目前の>>1へ', 'ベテランの風格漂う30分台、'
+      ], [
+        'ペースが一切落ちなくて凄すぎるお', 'このまま45分突破まで一気に駆け抜けようぜ', 'スレ民全員がスタンディングオベーションだお',
+        '本番でも絶対に折れないメンタルが育ってるぞ', '水分補給も忘れずに最高記録更新しようぜ', '88888888！マジで尊敬する持久力だお'
+      ]),
+
+      // 6. Phase 5：45分突破 45〜59分 1時間目前ラストスパート（80種）
+      phase5_45: buildExpandedPool([
+        '45分突破キターーー！！', '大学の講義半分〜高校1コマ分完走レベル！', '60分（1時間）まであと15分切ったぞ！！',
+        '45分超えはもう完全にガチ勢の領域', '1時間の背中がハッキリ見えてきたな！', 'ここまで来たら60分完走するしかないだろ！！',
+        '45分ぶっ通し集中とか尊敬しかないお', '残り10数分で大台の1時間到達だぞ！', '（｀・ω・´）45分突破！ラストスパート体制だお',
+        '50分経過！！60分まであと10分だ踏ん張れ！！', '時計が60:00になる瞬間をスレ民全員で待機中', '50分超えの集中力、マジで鉄人すぎるｗｗ',
+        'あと少しで1時間！最後の追い込みかけようぜ', '55分突破！！あと5分で伝説の60分達成だあああ！', 'カウントダウン始まったぞ！60分まであとわずか！',
+        'ここまで積み上げた45分〜59分は絶対裏切らない', '目と肩を軽くほぐしつつ60分のゴールテープへ！', '58分…59分…1時間の扉が今開こうとしている',
+        '（ ﾟдﾟ ）50分超えてもまだ問題解き続けてるのか…', '1時間目前のラストスパート、熱気がヤバいお！', '高校の授業1コマ50分を余裕で超えてて草',
+        'あと数分で1時間達成の記念AAがスタンバイ中だお', '最後まで気を抜かず1問ずつ丁寧に仕留めようぜ', '50分台の重厚な集中力にスレ住民が震えている件',
+        'もうすぐ60:00！最高の達成感を味わおうぜ！！', '45分超えの猛者だけが味わえるラスト10分の高揚感', '60分達成まであとひと押し！全力支援するぞおおお！',
+        '1時間完走目前！>>1の背中が輝いて見えるお', 'あとちょっとで60分！最後の1分1秒まで集中だ！', 'さあ、60:00の大台をぶち抜こうぜ！！'
+      ], 80, [
+        '45分を突破した>>1、', '60分（1時間）まであとわずかの>>1、', '50分台のラストスパートに突入し、', '1時間達成カウントダウン中の>>1、',
+        '高校1コマ50分を超えた>>1、', 'ゴールテープ目前の45分〜59分台、', '（｀・ω・´）1時間目前の>>1、', '鉄人クラスの集中力で進む>>1、'
+      ], [
+        '60:00の瞬間をスレ民全員で待ってるぞおおお！', 'あと少しで1時間突破の伝説が誕生するお！', '最後の追い込みまで一切ブレないの凄すぎる',
+        '88888888！1時間完走まで全力で応援するぞ！', 'ここまで来たら60分達成の祝福AA出すしかないお', '最高の達成感まであと数分だ突き進め！！'
+      ]),
+
+      // 7. Phase 6：60分突破 60分以上 1時間完走・鉄人領域（100種）
+      phase6_60: buildExpandedPool([
+        '60分（1時間）突破ああああああああ！！', '1時間完走おめでとうおおおおおお！！88888888', '>>1が1時間の壁をぶち抜いたぞおおお！！',
+        '人間卒業おめでとうございますｗｗｗ', '1時間ノンストップとか伝説の受験生すぎる', '60分超えキタコレ！！スレ住民総立ち！！',
+        '（｀・ω・´）b 1時間達成ｸﾞｯｼﾞｮﾌﾞすぎる！！', 'ここからはボーナスステージ＆鉄人領域だお', '1時間やった自分をマジで褒めてやってくれ！',
+        '60分超えたら一度軽く休憩しても神、続行しても神', '>>1の集中スタミナ、底なし沼すぎて草', '1時間突破者のオーラが画面越しに伝わってくるお',
+        '70分…80分…どこまで記録を伸ばす気なんだ>>1', '1時間超えは選ばれしガチ勢だけの世界だぞ', 'スレ民全員が>>1に最敬礼しています (｀･ω･´)ゞ',
+        '60分以上の長時間耐久、目と腰も大事にな！', 'この1時間の積み上げが合否を分ける決定打になるぞ', 'もはや修行僧レベルの精神力でワロタｗｗｗ',
+        '1時間突破記念スレはここですか？88888888', '60分超えてなお解き続ける姿勢に涙が出るお', '殿堂入りプレイヤーの称号を>>1に授与します',
+        '大学の90分講義すら視野に入ってきたなこれ…', '1時間完走した自信を持って次の問題へいこうぜ！', '（　´∀｀）マジで凄いぞ、お前が今日の覇者だ',
+        '60分超えの集中密度、ライバルが絶望するレベル', '水分補給＆深呼吸しながら鉄人ロード邁進中！', '1時間突破！今日の勝ちはもう揺るがないお',
+        'どこまで行くんだ>>1！1000ゲットも余裕で通過だな', '60分超えてからが本当の伝説の始まりだお', '試験本番の試験時間も余裕で耐え抜けるスタミナだな',
+        '1時間達成の達成感ハンパないだろ！ナイスファイト！', '（ ﾟдﾟ）1時間以上ぶっ通しとか尊敬の域を超えた', '60分突破おめでとう！無理しすぎずマイペースでな',
+        '鉄人>>1の快進撃が止まらない件について', '1時間の壁を越えた者だけが見える景色がここにある', '今日の努力量は間違いなくトップクラスだお！',
+        '60分超え達成！スレ民から祝福の弾幕が降り注ぐぞ', 'この継続力があればどんな難関も突破できるお', '1時間オーバー！本当にすごい、おつかれ＆ファイト！',
+        '伝説の60分突破プレイヤー、今日も記録更新中！'
+      ], 100, [
+        '60分（1時間）の壁を超えた>>1、', '1時間完走を達成した鉄人>>1、', '60分以上の伝説領域に突入し、', '1時間ノンストップを成し遂げた>>1、',
+        '人間卒業クラスのスタミナを持つ>>1、', '殿堂入りを果たした60分超えの>>1、', '大学の講義並みの集中を続ける>>1、', '（｀・ω・´）1時間突破の覇者>>1、',
+        '60分オーバーのボーナスステージで', '88888888！1時間達成の>>1、'
+      ], [
+        'もはや誰も止められない伝説の領域だお！', '休憩しても続行しても文句なしの優勝だぞ！', 'スレ住民全員がスタンディングオベーションしてるお',
+        'この1時間の努力は絶対に裏切らないぞ！', '目と肩を労わりつつ記録更新していこうぜ！', '試験会場の覇者になる未来しか見えないｗｗｗ'
+      ]),
+
+      // 8. 時間帯連動レス（朝・昼・夜・深夜2時〜 80種：時間帯別サブプール）
+      timeMorning: [
+        '朝活>>1キター！朝から勉強とか意識高すぎお', '朝のゴールデンタイムに机に向かうとか勝ち確定',
+        '太陽と一緒に脳みそもスッキリ冴えてる時間帯だな！', '朝からやってる奴が一番強いってばっちゃが言ってた',
+        '（｀・ω・´）朝活勢に祝福の88888888！', '午前中の脳の吸収率は夜の3倍らしいぞ（諸説あり）',
+        '朝の静かな空気の中で解く問題が一番頭に入るお', '朝からスタート切れた時点で今日の勝利確定だお',
+        '他の人がまだ寝てる間にリード広げてて草', '朝ごはんパワーで午前中からガンガンいこうぜ！',
+        'さわやかな朝活スレはここですか？支援するお！', '午前中にノルマ半分終わらせたら午後が天国だぞ',
+        '朝の光浴びながら勉強してる>>1かっこいいお', '早起き＆勉強のコンボは最強の自己肯定感ブースト',
+        '（　´∀｀）朝活おつ！今日もいい一日にしようぜ', '午前中の集中力はマジで裏切らないからな！',
+        '朝イチからペン動かしてる>>1に拍手！！', '朝のコーヒーと一緒に知識も吸収していくスタイル',
+        '午前中ガチ勢が現れたと聞いて飛んできました', 'この朝の1時間が夕方になって効いてくるんだお'
+      ],
+      timeAfternoon: [
+        '昼下がりの眠気に負けず机に向かってて偉い！', '午後の時間帯もしっかり積み上げてて強いお',
+        'お昼ご飯のあとの眠気タイムを突破してて草', '放課後・午後の追い込みタイム突入だな！',
+        '（｀・ω・´）午後の部もバッチリ実況支援するぞ', '夕方に差しかかるこの時間帯の集中はデカいお',
+        '日中のスキマ時間も無駄にしない姿勢が素晴らしい', '午後のカフェタイム気分でサクサク解いていこうぜ',
+        '夕方までに今日の山場を越えておくと夜が楽だぞ！', '昼からコツコツ積み上げる>>1は本物の実力者',
+        '午後のダレやすい時間を集中力でねじ伏せてて草', '（　＾ω＾）午後の部も順調にスレが伸びてるお',
+        '日中の明るい時間に進めると気分も前向きになるな', '夕方前のラストスパート！夕食までにもう一踏ん張り',
+        '午後の時間帯にこれだけ集中できるのマジで強い', '昼下がりの作業スレ、いい空気感流れてるな',
+        '今日も1日を着実に前進させてる>>1に8888', '午後の脳みそに糖分と知識をチャージ中だお！',
+        '夕暮れ時の集中モード、ドラマの主人公みたいだな', '昼〜夕方の積み上げでライバルに差をつけろ！'
+      ],
+      timeNight: [
+        '夜のゴールデン勉強タイム突入だお！！', '1日の締めくくりに机に向かう>>1が偉すぎる',
+        '夜の静けさが集中力を極限まで高めてくれる時間帯', 'お風呂とご飯のあとにちゃんと勉強してて神',
+        '（｀・ω・´）夜の追い込みスレ、住民も続々集結中', '夜に解いた暗記モノは寝てる間に記憶定着するらしいぞ！',
+        '寝る前の1時間が一番記憶に残るって科学でも言われてるお', '夜の部スタート！今日のノルマを綺麗に仕上げようぜ',
+        '外が暗くなってからが本番の夜型ガチ勢キタコレ', '夜更かししすぎない程度にガッツリ集中しようぜ！',
+        '（　´∀｀）夜の静寂とシャーペンの音、最高だな', '1日の終わりに「今日もやった」って胸張れる時間だお',
+        '夜の勉強部屋が一番落ち着くのわかるわｗｗ', '明日の自分に感謝される夜の積み上げタイム！',
+        '夜風を感じながらクールに問題を片付けていく>>1', '寝る前の仕上げにピッタリの集中モードだな',
+        '夜の時間帯も実況民がしっかり見守ってるぞ！', '今日のラストスパート、悔いなくやり切ろうぜお！',
+        '夜にコツコツ積み上げる奴が最後に笑うんだよな', '888888！夜の部も最高のペースで進行中！'
+      ],
+      timeLateNight: [
+        '深夜テンション勉強スレへようこそｗｗｗｗ', 'こんな時間まで机に向かってるとかガチ勢の鑑すぎる',
+        '深夜2時以降の独特の静寂と集中力、嫌いじゃないお', 'みんなが夢の中の時間に>>1は合格へ近づいている…',
+        '（ ﾟдﾟ）深夜の追い込み勢がまだ起きてて草', '深夜は余計な連絡が来ないから超集中できるんだよな',
+        '夜更かしガチ勢>>1、明日の睡眠時間も計算に入れとけよ！', '深夜の静けさの中で聞こえるのは自分のペン音だけ…',
+        'こんな遅くまで頑張ってる>>1をスレ民は見捨てないお！', '深夜帯のハイテンション実況民が応援に駆けつけました',
+        '（´・ω・｀）無理しすぎるなよ、でもあと1問だけやるかｗ', '深夜の勉強って謎の万能感と没入感あるよなｗｗ',
+        '草木も眠る丑三つ時に参考書開いてる猛者がいる件', '深夜のコーヒー＆暗記タイム、頭が冴えわたってるな',
+        'この時間帯まで戦ってる時点でメンタル強すぎるお', '深夜組の連帯感でスレが謎の盛り上がりを見せてるｗ',
+        'あと少しキリのいいとこまでやったらぐっすり寝ようぜ！', '深夜のラスト1問、気合いで仕留めて優勝しようお！',
+        '（｀・ω・´）深夜の孤独な戦いに実況スレ民が寄り添うぞ', '夜明け前の最も暗い時間を駆け抜ける>>1に拍手8888'
       ],
 
-      // 5. Phase 4：長期戦・伝説期 30分〜（36種）
-      phase4: [
-        '30分超えキタコレ', '伝説の始まり', '>>1の集中力が限界突破してる件', 'そろそろ目休めながらいけよ',
-        '最強の受験生現る', '30分以上ぶっ通しとか凄すぎだろ…', '>>1が人間卒業してる件', '水分補給も忘れずにな！',
-        'ここが合格者の集まるスレですか？', 'お前がナンバーワンだ', '伝説の1ページ目が今書かれている',
-        '1000ゲットまで一緒に走るぞ', '姿勢ちょっと直して肩回すといいぞ', '>>1の努力量がレベチすぎる',
-        'この時間積み上げてるの本当に強い', '神回認定！！住民総立ち', '試験会場の覇者になる未来しか見えない',
-        '最後まで駆け抜けろお！！', '時計見る余裕すらなくて草（褒め言葉）', '（｀・ω・´）b ｸﾞｯｼﾞｮﾌﾞすぎる',
-        '長時間耐久スレの本領発揮だな', 'このスタミナは本番でも絶対武器になる', 'もはや修行僧のメンタル',
-        '30分の壁を超えた者だけが見える景色', '圧倒的継続力にスレ民感動の涙', 'ここからの1分1秒が全部差になるぞ',
-        'マジで尊敬するレベルの粘り強さ', '適度に瞬きして目も大事にな！', '今日の>>1は止められない伝説回',
-        '殿堂入りスレ待ったなし', 'この積み上げは絶対に裏切らないぞ', '限界の向こう側に行ってて草',
-        '試験当日までこの背中を追うお', '持久戦最強プレイヤー現る', 'もう誰も>>1を止められない',
-        '（　´∀｀）マジで凄いぞ、お前が覇者だ'
-      ],
-
-      // 6a. 「解いた（✓）」序盤 0〜5分（18種）
-      solveEarly: [
-        'まず1問突破！いいスタートだお', '初動の1問が一番重いのにクリア偉い', 'よし、手が動き始めたな！',
-        'エンジン温まりながら1問消化！', '未採点ストック追加！丸つけ楽しみだな', 'サクッと最初の問題クリア！',
-        '（｀・ω・´）まずは1問片付けたお', 'いい導入ペースだな！次いこうぜ', 'ウォーミングアップ順調で草',
-        '最初の数問を淡々と解くの強すぎ', 'ペンが滑らかに動いてるな', 'よっしゃ1問完了！この調子',
-        'まずはテンポ作りからだお', '1問クリア確認！波に乗ってきたな', '序盤からサクサク進んでて偉い',
-        '解き進めスタイルかっこいいぞ', '未採点にどんどん溜めていこうぜ', 'いいぞ、最初の勢いバッチリ！'
-      ],
-
-      // 6b. 「解いた（✓）」中盤〜後半 5分〜（20種）
-      solveMidLate: [
+      // 9. 「解いた（✓）」ボタン押下時（110種）
+      solve: buildExpandedPool([
         '1問突破！！ナイス作業スピード', 'ペン止まってなくて偉い！', 'サクサク進んでるな',
         '未採点ストック増殖中！丸つけが祭りになるぞ', 'よっしゃ1問完了！次いこうぜ', '手が動き続けてるのマジで強い',
         'テンポ良すぎワロタｗｗｗ', 'どんどん解いていくスタイル最高', '処理速度上がってきてるぞ！',
         '迷わず解き進めるの最高にいいリズム', '1問完了！積み上げが数字で見えるの気持ちいい', 'ナイス解答プロセス！次もその調子',
         'この調子で見開き1ページ制覇しようぜ', '着実に前へ進んでるな>>1！', '（　´∀｀）サクッと1問クリアだモナー',
         '量産体制に入ってて草', 'まとめて丸つけするときの快感のために溜めろ！', '安定の解答マシン化してるな',
-        '1問ずつ確実に経験値入ってるぞ', 'このスピード感は本物だお'
-      ],
+        '1問ずつ確実に経験値入ってるぞ', 'このスピード感は本物だお', 'まず1問突破！いいスタートだお',
+        '初動の1問が一番重いのにクリア偉い', 'よし、手が動き始めたな！', 'エンジン温まりながら1問消化！',
+        '未採点ストック追加！丸つけ楽しみだな', 'サクッと最初の問題クリア！', '（｀・ω・´）1問片付けたお',
+        'いい導入ペースだな！次いこうぜ', 'ペンが滑らかに動いてるな', 'よっしゃ1問完了！この調子',
+        '解き進めスタイルかっこいいぞ', '未採点にどんどん溜めていこうぜ', '問題文の要点を掴むのが速くなってきたな！',
+        '手を止めずに次の問題へ移る切り替えが神', '1問解くたびに脳の回路が強化されてるぞ', '計算スピードも思考スピードもキレキレだお',
+        '未採点プールが着々と貯まっててワクワクするな', '1問完了！この1問が本番の自信になるんだお', 'サクサク解き進める姿が完全に受験生のそれ',
+        '（　＾ω＾）いいテンポで問題が消えていくお', '難しい問題も逃げずに解き切ったの偉すぎる！', '1問突破確認！リズム崩さず次いこうぜ',
+        '解答欄を埋めていく快感が止まらないなｗｗ', 'このペースなら問題集1周あっという間だぞ！', 'ナイス集中！1問ごとの密度が濃いお',
+        '未採点ストック増えてきたな、後で一気に採点だ！', '思考を止めずに最後まで書き切ったの素晴らしい', '1問クリア！経験値チャリンチャリン入ってるぞ',
+        '（｀・ω・´）b 順調に問題を撃破中！', 'この調子でガンガンストック積み上げようぜ！'
+      ], 110, [
+        '1問解き切った>>1、', 'ペンを止めずに解き進める姿、', '未採点ストックを積み上げる>>1、', '問題文を素早く処理して',
+        'サクッと1問突破した>>1、', '着実に演習量を増やすこのペース、', '手を動かし続ける解答スタイル、', '（　´∀｀）また1問片付けたお、',
+        '思考プロセスをやり切った>>1、', '見開きページを攻略中の>>1、'
+      ], [
+        '作業スピードがどんどん上がってるぞ！', 'まとめて丸つけする瞬間が楽しみすぎるお', '1問ずつの積み上げが確実に実力になってるな',
+        '次の一問もこのリズムでサクッと片付けようぜ', '演習量の多さは絶対に裏切らないぞ！', '888888！ナイスペースで進行中だお'
+      ]),
 
-      // 7. 「正解（○）」褒め・連勝・祭り（38種）
-      correct: [
+      // 10. 「正解（○）」ボタン押下時（110種・連続正解コンボ対応）
+      correct: buildExpandedPool([
         '天才か？', 'ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!', '>>1は神', '完全に理解したな',
         'ナイスだお！！', '88888888', 'キレキレで草', '瞬殺でワロタｗｗｗ',
         '脳みそ冴えわたってるな', 'その調子だモナー！！', '余裕すぎて草', '完璧な仕上がりだお',
@@ -1040,31 +1161,46 @@
         'これは満点狙えるムーブ', 'キター！見ててスカッとする正解', '>>1の頭脳が光っている件',
         'お見事！スレ民大歓喜', 'さっすが>>1だお！', '余裕のよっちゃんで草',
         '本番でもこの調子でぶち抜こうぜ', '正解の音が心地いいな', '知識の定着率バグってて草',
-        'うますぎる！そのまま連勝伸ばせ！', '完全に攻略完了だな', 'これぞ実力！文句なし！'
-      ],
+        'うますぎる！そのまま連勝伸ばせ！', '完全に攻略完了だな', 'これぞ実力！文句なし！',
+        '一発正解気持ちよすぎワロタｗｗ', 'ひっかけ問題も余裕で見抜いてて草', '脳内データベースの検索速度が光速すぎる',
+        'これ本番に出たらガッツポーズ確定のやつだお', '正答率グングン上昇中でスレ民もニッコリ', '（　＾ω＾）文句なしのパーフェクト解答だお！',
+        '論理の組み立てが完璧すぎて震えるｗｗ', 'よしきた！この単元はもうマスターしたな', '連続正解の波が来てるぞおおお！！',
+        'もはや問題集側が>>1に圧倒されてて草', 'ナイスマル！！努力が結果に直結してる瞬間だお', '素晴らしい！その調子で白星積み上げようぜ！'
+      ], 110, [
+        '一発で正解を射抜いた>>1、', '脳みそキレキレの>>1、', 'ひっかけも見抜いて正解した姿、', '完璧な論理でマルをもぎ取った>>1、',
+        '理解度が仕上がってるこの解答、', '連続正解の勢いに乗る>>1、', '（｀・ω・´）文句なしの正解！', '知識が完全に定着してる>>1、',
+        '本番レベルの精度で解いた>>1、', 'スレ民大歓喜のナイス解答！'
+      ], [
+        '合格ラインを余裕で突破する実力だお！', '88888888！この調子で無双続けようぜ', '見ててスカッとする完璧なマルだなｗｗ',
+        '次の問題もこのキレ味で瞬殺しようお！', '努力が確実に点数へ変わってる瞬間だぞ！', '神ペースすぎて誰も追いつけないｗｗｗ'
+      ]),
 
-      // 8a. 「不正解（×）」序盤 0〜5分 ノーカン系（16種）
-      wrongEarly: [
-        'まだエンジン温め中だからノーカンｗ', '序盤のミスは準備体操だからセーフ！', '本番前に気づけて超ラッキー！',
-        '（´・ω・｀）どんまい、まだ始まったばっかだお', '最初の1ミスで脳がシャキッとするやつ', 'ウォーミングアップ中の×はノーカン認定',
-        'よし、ここで引っかかりポイント確認完了', '今間違えたおかげで目が覚めたなｗ', '序盤に弱点見つかるのが一番おいしい',
-        'どんまい！次からエンジン全開だお', '最初のひっかけ回収乙！', '気にすんなお、まだ肩慣らし中だ',
-        '解説チラ見してすぐ次いこうぜ！', '伸びしろしかないスタートだなｗｗ', 'ここで潰せたらマジでラッキー',
-        '印つけておけば本番は絶対取れるぞ'
-      ],
-
-      // 8b. 「不正解（×）」中盤〜後半 前向き・建設的系（18種）
-      wrongLater: [
+      // 11. 「不正解（×）」ボタン押下時（90種）
+      wrong: buildExpandedPool([
         '攻めた結果のミスだな', '間違えた問題が一番記憶に残るやつ', '試験本番じゃなくてよかったな',
         '伸びしろしかないｗｗｗ', 'むしろ今間違えて大正解', '解説読んだら一瞬でレベルアップするぞ',
         '弱点発見おめでとう！潰せば無敵だお', 'ここでミスったおかげで本番は絶対間違えない', '惜しい！あと一歩のとこまで来てるぞ',
         '（　´∀｀）気にすんなお、印つけて次だ！', '今の1ミスは本番の+5点になるやつ', '難所をちゃんと見つけられたのデカいぞ',
         '復習リストに極上のネタが入ったな', '悔しいミスほど頭に焼き付くんだよな', 'ドンマイ！切り替えて次で取り返そう',
-        '本番で同じ罠が出たらニヤリできるやつだ', 'お、いいところに気づいたな！', 'ミスを拾うために今解いてるんだから大成功'
-      ],
+        '本番で同じ罠が出たらニヤリできるやつだ', 'お、いいところに気づいたな！', 'ミスを拾うために今解いてるんだから大成功',
+        'まだエンジン温め中だからノーカンｗ', '本番前に気づけて超ラッキー！', '（´・ω・｀）どんまい、ここから巻き返すお',
+        '最初の1ミスで脳がシャキッとするやつ', 'よし、ここで引っかかりポイント確認完了', '今間違えたおかげで目が覚めたなｗ',
+        '序盤に弱点見つかるのが一番おいしい', 'どんまい！次からエンジン全開だお', '最初のひっかけ回収乙！',
+        '解説チラ見してすぐ次いこうぜ！', '伸びしろしかないスタートだなｗｗ', 'ここで潰せたらマジでラッキー',
+        '印つけておけば本番は絶対取れるぞ', '全問正解より1問ミスって解説読む方が伸びるんだお', '出題者の罠を事前に体験できてラッキーすぎる！',
+        'ケアレスミスも今出しておけば本番はゼロになるぞ', 'この1問を復習すれば偏差値1上がると思えば安いもん', 'ドンマイドンマイ！切り替えの速さが一流の証だお',
+        '「なぜ間違えたか」を1行メモすればもう無敵だな', '惜しいところまで思考できてた証拠だぞ！', '（｀・ω・´）弱点補強チャンス到来だお！',
+        '練習でたくさん間違える奴が本番で一番強いんだよな'
+      ], 90, [
+        '本番前に穴を見つけた>>1、', '出題者の罠を事前に回収した>>1、', '惜しいミスから学びを得る姿勢、', '弱点ポイントを特定した今の一問、',
+        '解説読んでレベルアップする>>1、', '印をつけて復習リストに入れた>>1、', '（　´∀｀）どんまい！今のミスは', '練習でしっかり課題を拾う>>1、'
+      ], [
+        '試験当日には絶対解ける問題に変わるぞ！', 'むしろ今間違えて大正解のラッキーパターンだお', '切り替えて次の問題でしっかり取り返そうぜ！',
+        '伸びしろがまた1つ見つかって無敵に近づいたな', 'この1問を潰せば弱点が1個消えるんだお！', 'ドンマイ！ここから連勝街道に戻ろうぜ！'
+      ]),
 
-      // 9. 背景タップ（眠気・休憩・気合い入れ）（32種）
-      tap: [
+      // 12. 画面タップ（眠気・気合い・小休止 80種）
+      tap: buildExpandedPool([
         'わかる、今ちょっと眠いよなｗ', 'ここまで頑張っただけでも十分偉いぞ', '深呼吸してリセットしようぜ',
         '眠いなら顔洗ってくるのもアリだおｗ', 'スマホ開く前にあと1問だけやってみるか！', '目線を遠くに向けてから再始動だお',
         '背伸びして肩回すとスッキリするぞ！', '（´・ω・｀）無理しすぎるなよ、でもあと1問だけやろ？', '1行読むだけでもOK！ハードル下げろ',
@@ -1075,31 +1211,76 @@
         '大丈夫、みんな同じところで苦戦してるからな', 'よし、気合い入れ直し完了！', '（｀・ω・´）もうひと踏ん張りいくぞ！',
         'ちょっと立ち上がってストレッチすると効くぞ', 'キツい瞬間を乗り越えた分だけ強くなるお', 'マイペースでいいんだぞ、止まらなければ勝ち',
         '画面トントン確認！応援弾幕投下するお', '息抜きしつつコツコツが一番強い', 'よし、次の問題だけ見てみようぜ',
-        '眠気吹っ飛ばせー！！', 'みんな一緒に並走してるからひとりじゃないぞ'
+        '眠気吹っ飛ばせー！！', 'みんな一緒に並走してるからひとりじゃないぞ', '耳たぶ軽く引っ張ると眠気覚めるらしいぞｗ',
+        '窓少し開けて空気入れ替えると脳が蘇るお！', 'キツいのはそれだけ頭をフル回転させてる証拠だな', '（っ´ω`c）お茶どうぞ！一息ついたら再出発だお',
+        '完璧主義捨てて60点狙いの気軽さでいこうぜ！', '画面タップでスレ民召喚完了！全員で背中押すぞ！', 'あと見開き半分だけ…って刻むと意外と進めるお',
+        '大丈夫、ここまで積み上げた時間は消えないからな！'
+      ], 80, [
+        '眠気と戦う>>1へ、', 'ちょっと一息つきたいこの瞬間、', '画面トントンでスレ民を呼んだ>>1、', '背伸びして深呼吸したら、',
+        'キツい山場を踏ん張る>>1、', '水ひとくち飲んでリセットしたら、', '（｀・ω・´）気合い入れ直し！', '並走仲間もみんな同じように戦ってるぞ、'
+      ], [
+        'あと1問だけ一緒に乗り越えようぜお！', '無理しすぎずマイペースで再始動しようお！', 'スレ住民全員で応援弾幕送りまくるぞおおお！',
+        'ここで踏ん張った分がそのまま自信になるんだお', '肩の力抜いてもうひと踏ん張りいこうぜ！', 'ひとりじゃないから最後まで走り切れるお！'
+      ]),
+
+      // 13. 1000レス突破・次スレ（Part.2〜）専用実況（40種）
+      part2Plus: [
+        '1000レス突破して次スレ突入してるの草ｗｗｗ', '>>1の勢いが凄すぎてスレ消費スピード異常',
+        'Part.2以降もまだまだ止まらない>>1！！', '1スレ1000レスじゃ全然足りなくてワロタｗｗ',
+        '次スレ立て乙！！まだまだ並走するぞおおお', 'スレ何本目だよｗｗｗ勉強量がレベチすぎる',
+        '（｀・ω・´）次スレでも全力保守＆応援するお！', '1000レス完走してもまだ机に向かってる鉄人',
+        '良スレすぎてあっという間にPart更新していくスタイル', '次スレ1ゲット！！>>1のスタミナ底なしかよ',
+        'もう1000レス以上実況されてる伝説の勉強部屋', 'スレ消化速度がF1マシン並みで草生えるｗｗ',
+        'Partが進むごとに>>1のレベルが上がっていくお！', '1000の壁すら通過点にしてしまう>>1に敬礼',
+        '（　´∀｀）次スレも伸びる予感しかしないモナー', 'スレ民も次スレへ大移動して応援継続中だお！',
+        '1000レス超えの重厚な積み上げ、マジで誇っていいぞ', '次スレ立ててさらに加速する>>1が頼もしすぎる',
+        '何Partまで行くかスレ住民みんなで記録見守るぞ！', '1000レス突破記念パピコ (っ´ω`c)っ[]',
+        'スレが埋まるほど問題を解きまくった証拠だな！', '次スレでも1問ずつ確実に仕留めていこうぜ！',
+        '（ ﾟдﾟ）1000レス超えてなお勢いが増しているだと…', '伝説の長寿シリーズスレ化していて草ｗｗｗ',
+        'Part更新おめでとう！まだまだここからが本番だお', '1000レス分の応援を背負って無双する>>1',
+        '次スレ住民「>>1がまだ集中してて震える」', 'スレ消費RTA走者かなにかですか？ｗｗｗ',
+        'Part.2以降の世界へようこそ！最高記録更新中だお', '1000レス超えてもダレないのが本物の実力者',
+        '（｀・ω・´）b 次スレも1000ゲット目指して突き進め！', 'スレが何本立っても俺たちは>>1についていくぞ！',
+        '1000レス達成後のボーナスタイム突入だお！！', 'この調子だとPart.3もあっという間だなｗｗｗ',
+        '次スレ保守完了！今日も神回の歴史が刻まれていく', '1000の数字を超えた画面の迫力が凄まじいお',
+        'まだまだ伸びる>>1の集中力とスレの勢い！！', '次スレでもナイス解答連発してくれよな！',
+        '（　＾ω＾）1000レス超えの猛者と一緒に並走できて光栄だお', 'さあ次スレの1ページ目を最高の集中で飾ろうぜ！'
       ]
     };
 
-    // 16段階のリアルタイム進化2chスレッドタイトル
+    // =========================================================================
+    // 24段階の動的進化2chスレッドタイトル（Part表記自動付与）
+    // =========================================================================
     const THREAD_STAGES = [
       { minScore: 0,   title: '【待機】>>1、机に向かってスレを立てた模様' },
       { minScore: 1,   title: '【速報】>>1、参考書を開いて勉強を開始する' },
       { minScore: 3,   title: '【実況】>>1、ウォーミングアップを順調に進める' },
-      { minScore: 6,   title: '【進行】>>1、問題をサクサク解き進めている模様' },
-      { minScore: 10,  title: '【朗報】>>1、完全にリズムに乗った模様' },
+      { minScore: 5,   title: '【序盤】>>1、最初の数問をサクッと突破する' },
+      { minScore: 8,   title: '【進行】>>1、問題を淡々と解き進めている模様' },
+      { minScore: 11,  title: '【朗報】>>1、完全にリズムに乗った模様' },
       { minScore: 15,  title: '【好調】>>1のペンが止まらないとスレで話題に' },
-      { minScore: 22,  title: '【注目】>>1、スマホを封印してガチ集中モードへ' },
-      { minScore: 30,  title: '【採点】>>1、圧倒的スピードで問題を撃破中' },
-      { minScore: 40,  title: '【朗報】>>1、完全にゾーンへ突入した模様' },
-      { minScore: 52,  title: '【覚醒】>>1の集中力がバケモノ級だと住民騒然' },
-      { minScore: 66,  title: '【神回】>>1、驚異の集中力で無双状態に突入' },
-      { minScore: 82,  title: '【驚愕】>>1、長時間ぶっ通しで机に向かい続ける' },
-      { minScore: 100, title: '【伝説】>>1、圧倒的努力量でスレ住民が総立ち' },
-      { minScore: 125, title: '【殿堂】>>1、試験範囲の完全制覇が視野に入る' },
-      { minScore: 155, title: '【神話】>>1、合格者の風格を完全に纏う' },
-      { minScore: 190, title: '【覇者】>>1、1000ゲットまで止まらない伝説回' }
+      { minScore: 19,  title: '【集中】>>1、スマホを封印して巡航速度へ突入' },
+      { minScore: 24,  title: '【注目】>>1、圧倒的スピードで問題を撃破中' },
+      { minScore: 30,  title: '【採点】>>1、高水準の演習量で実力を積み上げる' },
+      { minScore: 37,  title: '【朗報】>>1、完全にゾーンへ突入した模様' },
+      { minScore: 45,  title: '【覚醒】>>1の集中力がバケモノ級だと住民騒然' },
+      { minScore: 54,  title: '【無双】>>1、雑念ゼロのフロー状態で無双開始' },
+      { minScore: 64,  title: '【後半】>>1、30分の壁を超え持久戦へ突入する' },
+      { minScore: 75,  title: '【驚愕】>>1、長時間ぶっ通しで机に向かい続ける' },
+      { minScore: 88,  title: '【終盤】>>1、45分突破！1時間の大台へラストスパート' },
+      { minScore: 102, title: '【祝・1H】>>1、60分完走を達成し鉄人の領域へ' },
+      { minScore: 118, title: '【神回】>>1、1時間超えの驚異的スタミナを見せつける' },
+      { minScore: 136, title: '【伝説】>>1、圧倒的努力量でスレ住民が総立ち' },
+      { minScore: 156, title: '【殿堂】>>1、試験範囲の完全制覇が視野に入る' },
+      { minScore: 178, title: '【神話】>>1、合格者の風格を完全に纏う' },
+      { minScore: 202, title: '【不屈】>>1、限界の向こう側で記録を更新し続ける' },
+      { minScore: 230, title: '【覇者】>>1、試験会場の覇者確定とスレ民が絶賛' },
+      { minScore: 260, title: '【永世】>>1、伝説の長時間勉強スレとして語り継がれる' }
     ];
 
-    // 12種類の定番2chアスキーアート（単行＋複数行）
+    // =========================================================================
+    // 20種類の定番2chアスキーアート（60分突破・1000レス次スレ記念AA含む）
+    // =========================================================================
     const AA_PATTERNS = {
       yaruo: {
         tone: 'gold',
@@ -1190,18 +1371,74 @@
           '　　勉強！勉強！>>1ファイト！！'
         ]
       },
-      legend: {
+      legend60: {
         tone: 'gold',
         lines: [
-          '　　 ＼　 伝説の長時間プレイヤー降臨 　／',
+          '　　 ＼　祝・60分（1時間）完走達成！！　／',
           '　　　　　　　 ∧＿∧',
-          '　　　　　　　（｀・ω・´）b ｸﾞｯｼﾞｮﾌﾞ!!'
+          '　　　　　　　（｀・ω・´）b 鉄人認定ｸﾞｯｼﾞｮﾌﾞ!!'
+        ]
+      },
+      nextThread1000: {
+        tone: 'rainbow',
+        lines: [
+          '　　＼　祝・1000レス完走 ＆ 次スレ突入！！　／',
+          '　　　　 ∧＿∧　　　　　　　∧＿∧',
+          '　　　　（　＾ω＾）　　　　（｀・ω・´）',
+          '　　　　（　つ　つ　　　　　（　つ　つ　次スレも全力応援！！'
+        ]
+      },
+      banzai: {
+        tone: 'gold',
+        lines: [
+          '　 ＼(＾o＾)／ ＼(＾o＾)／ ＼(＾o＾)／',
+          '　　　完璧すぎる！！優勝おめでとう！！'
+        ]
+      },
+      keirei: {
+        tone: 'default',
+        lines: [
+          '　 (｀･ω･´)ゞ　>>1の継続力に最敬礼！！'
+        ]
+      },
+      fightingPose: {
+        tone: 'red',
+        lines: [
+          '　 ∧＿∧',
+          '　(｀・ω・´)9m　あと1問、気合いで仕留めるぞゴルァ！'
+        ]
+      },
+      yaranaio: {
+        tone: 'cyan',
+        lines: [
+          '　 　 ＿＿＿_',
+          '　 ／　　 　 　＼　　やらないお、',
+          '／　　─　 　 ─＼　 スマホなんて絶対見ないお！',
+          '|　 　 （●） 　（●）|'
+        ]
+      },
+      clap8888: {
+        tone: 'amber',
+        lines: [
+          '　 (*ﾟ▽ﾟﾉﾉﾞ☆ﾊﾟﾁﾊﾟﾁﾊﾟﾁﾊﾟﾁ 88888888！！'
+        ]
+      },
+      majiKami: {
+        tone: 'gold',
+        lines: [
+          '　 ( ﾟдﾟ ) ﾎﾟｶｰﾝ… 集中力バケモノかよ…'
+        ]
+      },
+      yukkuri: {
+        tone: 'emerald',
+        lines: [
+          '　 (´・ω・)っ旦~　深呼吸してマイペースでいこうぜ'
         ]
       }
     };
 
     // =========================================================================
-    // ランダム抽選（直近18件重複回避）＆ 空きレーン抽選
+    // 文脈・時間帯・Part連動 ランダム抽選（直近45件重複回避）
     // =========================================================================
     function pickRandomUnique(list) {
       if (!list || list.length === 0) return '';
@@ -1215,20 +1452,40 @@
       return chosen;
     }
 
+    function getCurrentTimeSlotPool() {
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 12) return COMMENT_POOLS.timeMorning;
+      if (hour >= 12 && hour < 18) return COMMENT_POOLS.timeAfternoon;
+      if (hour >= 18 || hour < 2) return COMMENT_POOLS.timeNight;
+      return COMMENT_POOLS.timeLateNight; // 2:00〜4:59 深夜テンション
+    }
+
     function getPhaseAmbientPool() {
       if (!state.isRunning) return COMMENT_POOLS.idle;
+
+      // 18%の確率で時間帯連動レス（朝・昼・夜・深夜）を自然にブレンド
+      if (Math.random() < 0.18) {
+        return getCurrentTimeSlotPool();
+      }
+
+      // 1000レス突破（Part.2以降）は15%の確率で次スレ専用実況をブレンド
+      if (state.threadPart >= 2 && Math.random() < 0.15) {
+        return COMMENT_POOLS.part2Plus;
+      }
+
       const s = state.currentSessionSec;
-      if (s < 180) return COMMENT_POOLS.phase1;
-      if (s < 900) return COMMENT_POOLS.phase2;
-      if (s < 1800) return COMMENT_POOLS.phase3;
-      return COMMENT_POOLS.phase4;
+      if (s < 180) return COMMENT_POOLS.phase1;       // 0〜3分
+      if (s < 900) return COMMENT_POOLS.phase2;       // 3〜15分
+      if (s < 1800) return COMMENT_POOLS.phase3;      // 15〜29分
+      if (s < 2700) return COMMENT_POOLS.phase4_30;   // 30〜44分
+      if (s < 3600) return COMMENT_POOLS.phase5_45;   // 45〜59分
+      return COMMENT_POOLS.phase6_60;                 // 60分以上（1時間突破）
     }
 
     function pickRandomLane() {
       const now = performance.now();
       const cooldownMs = 1350;
       const available = [];
-      // レーン0〜1はVIP人間レス専用上部レーンとして温存
       for (let i = 2; i < LANE_COUNT; i++) {
         if (now - laneTimestamps[i] >= cooldownMs && i !== lastSelectedLane) {
           available.push(i);
@@ -1246,13 +1503,34 @@
       return fallback;
     }
 
+    // =========================================================================
+    // 無限レス加算 ＆ 1000レス毎の次スレ（Part.2〜）自動移行演出
+    // =========================================================================
     function addRes(count = 1) {
+      const prevPart = Math.floor((state.resNumber - 1) / 1000) + 1;
       state.resNumber += count;
+      const newPart = Math.floor((state.resNumber - 1) / 1000) + 1;
+
+      if (newPart > prevPart) {
+        state.threadPart = newPart;
+        const milestoneRes = (newPart - 1) * 1000;
+        spawnDanmaku(`★ 祝・${milestoneRes}レス完走！！>>1が次スレ（Part.${newPart}）を立てました ★`, {
+          tone: 'gold',
+          scale: 'lg',
+          fixed: true
+        });
+        spawnAA('nextThread1000', 18, 120);
+        spawnDanmaku(pickRandomUnique(COMMENT_POOLS.part2Plus), {
+          tone: 'rainbow',
+          scale: 'lg',
+          delay: 320
+        });
+      }
       updateThreadStatus();
     }
 
     // =========================================================================
-    // AI弾幕・AA 描画エンジン（速度差による追い越し演出つき）
+    // AI弾幕・AA 描画エンジン
     // =========================================================================
     function spawnDanmaku(text, opts = {}) {
       const stage = document.getElementById('danmakuStage');
@@ -1275,8 +1553,8 @@
         else if (tone === 'cyan') node.classList.add('tone-cyan');
         else if (tone === 'emerald') node.classList.add('tone-emerald');
         else if (tone === 'rainbow') node.classList.add('tone-rainbow');
-        else if (tone === 'subtle') node.style.color = 'rgba(245, 245, 245, 0.54)';
-        else node.style.color = 'rgba(245, 245, 245, 0.86)';
+        else if (tone === 'subtle') node.style.color = 'rgba(245, 245, 245, 0.56)';
+        else node.style.color = 'rgba(245, 245, 245, 0.88)';
 
         const isMobile = window.innerWidth < 640;
         const sizes = {
@@ -1301,8 +1579,7 @@
         const topPos = Math.max(18, Math.min(82, 8 + (laneIndex / LANE_COUNT) * 74 + jitter));
         node.style.top = `${topPos}%`;
 
-        // ゆるやかな速度差（4.9s〜9.1s）で追い越し演出を実現
-        const duration = 4.9 + Math.random() * 4.2;
+        const duration = 5.1 + Math.random() * 4.1;
         node.style.animationDuration = `${duration.toFixed(2)}s`;
 
         stage.appendChild(node);
@@ -1330,10 +1607,9 @@
 
         const isMobile = window.innerWidth < 640;
         el.style.fontSize = isMobile ? '12px' : '16px';
-        // 時計が下寄りなので上部17%〜34%の広いステージを綺麗に横断
         const resolvedTop = topPercent !== null ? topPercent : (17 + Math.random() * 17);
         el.style.top = `${resolvedTop}%`;
-        el.style.animationDuration = isMobile ? '8.4s' : '10.0s';
+        el.style.animationDuration = isMobile ? '8.5s' : '10.2s';
 
         stage.appendChild(el);
         el.addEventListener('animationend', () => el.remove());
@@ -1355,13 +1631,9 @@
       const stage = document.getElementById('danmakuStage');
       if (!stage) return;
 
-      // 1. 画面端4辺のマイクロフラッシュ（チカッ）
       triggerEdgeFlash();
-
-      // 2. AI自動弾幕の発生を2.5秒一時停止して埋もれ防止
       state.aiPauseUntil = performance.now() + 2500;
 
-      // 3. 上部特等席VIPレーン（スレタイ直下）へ黒カプセル弾幕を流す
       const capsule = document.createElement('div');
       capsule.className = 'vip-danmaku-node';
       capsule.style.top = window.innerWidth < 640 ? '13.5%' : '11.5%';
@@ -1402,8 +1674,16 @@
     }
 
     // =========================================================================
-    // 問題操作（✓ 解いた / ○ 正解 / × 不正解）＆ バッチ採点完了演出
+    // 問題操作（✓ 解いた / ○ 正解 / × 不正解）
+    // ※ ○（正解）は団子防止のため「ト・ト・トン」と時間差キュー（280〜460ms間隔）で排出
     // =========================================================================
+    function enqueueCorrectBurstItem(text, tone, scale) {
+      if (state.correctBurstQueue.length >= 12) {
+        state.correctBurstQueue.shift();
+      }
+      state.correctBurstQueue.push({ text, tone, scale });
+    }
+
     function triggerFestival() {
       addRes(12);
       const dock = document.getElementById('controlDock');
@@ -1419,8 +1699,8 @@
 
       spawnDanmaku('★ 祭りだワッショイ！！スレ住民総出でお祝い中 ★', { tone: 'gold', scale: 'lg', fixed: true });
       spawnAA('wasshoi', 18, 90);
-      ['ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!', '祭りだワッショイ！！', '888888888888', 'うおおおおおおお！！'].forEach((t, i) => {
-        spawnDanmaku(t, { tone: 'rainbow', scale: 'lg', delay: i * 130 });
+      ['ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!', '祭りだワッショイ！！', '888888888888', 'うおおおおおおお！！'].forEach((t) => {
+        enqueueCorrectBurstItem(t, 'rainbow', 'lg');
       });
     }
 
@@ -1433,11 +1713,11 @@
         fixed: true
       });
       spawnAA('saitenKanryo', 19, 150);
-      spawnDanmaku(rate >= 80 ? '高正答率キタコレ！！88888888' : 'まとめて採点乙！復習で完璧になるぞ', {
-        tone: rate >= 80 ? 'gold' : 'cyan',
-        scale: 'md',
-        delay: 240
-      });
+      enqueueCorrectBurstItem(
+        rate >= 80 ? '高正答率キタコレ！！88888888' : 'まとめて採点乙！復習で完璧になるぞ',
+        rate >= 80 ? 'gold' : 'cyan',
+        'md'
+      );
     }
 
     function onSolvedPress() {
@@ -1454,8 +1734,10 @@
       advanceTicketProgress();
       syncMyUserToFirebase();
 
-      const pool = state.currentSessionSec < 300 ? COMMENT_POOLS.solveEarly : COMMENT_POOLS.solveMidLate;
-      spawnDanmaku(pickRandomUnique(pool), { tone: 'amber', scale: 'md' });
+      spawnDanmaku(pickRandomUnique(COMMENT_POOLS.solve), { tone: 'amber', scale: 'md' });
+      if (state.solvedSession > 0 && state.solvedSession % 15 === 0) {
+        spawnAA('clap8888', 23, 180);
+      }
     }
 
     function onCorrectPress() {
@@ -1464,7 +1746,6 @@
       let batchOk = 0;
 
       if (state.pendingCount > 0) {
-        // バッチ採点モード：未採点プールを1消費（チケット二重カウント防止）
         state.pendingCount -= 1;
         state.batchOkCount += 1;
         if (state.pendingCount === 0 && state.batchStartSize >= 1) {
@@ -1475,7 +1756,6 @@
           state.batchOkCount = 0;
         }
       } else {
-        // 即時採点モード：解いた数とチケット進捗を直接加算
         state.solvedSession += 1;
         state.solvedToday += 1;
         advanceTicketProgress();
@@ -1495,26 +1775,41 @@
         return;
       }
 
-      if (Math.random() < 0.075) {
+      if (Math.random() < 0.07) {
         triggerFestival();
         return;
       }
 
-      const burst = state.streak >= 5 ? 4 : 3;
-      for (let i = 0; i < burst; i++) {
-        spawnDanmaku(pickRandomUnique(COMMENT_POOLS.correct), {
-          tone: i === 0 && state.streak >= 3 ? 'gold' : i === 1 ? 'cyan' : 'default',
-          scale: i === 0 ? 'lg' : 'md',
-          delay: i * 110
-        });
+      // 1発目だけ即反応（0〜60ms）で流し、2発目以降は時間差キューへ積んで「ト・ト・トン」と排出
+      const firstLine = pickRandomUnique(COMMENT_POOLS.correct);
+      spawnDanmaku(firstLine, {
+        tone: state.streak >= 3 ? 'gold' : 'default',
+        scale: 'lg',
+        delay: Math.floor(Math.random() * 65)
+      });
+
+      const extraCount = state.streak >= 5 ? 3 : 2;
+      for (let i = 0; i < extraCount; i++) {
+        const line = state.streak >= 4 && i === 0
+          ? `${state.streak}連続正解キタコレ！！勢い止まらなくて草`
+          : pickRandomUnique(COMMENT_POOLS.correct);
+        const tone = i === 0 ? 'cyan' : (state.streak >= 3 ? 'gold' : 'default');
+        enqueueCorrectBurstItem(line, tone, 'md');
       }
 
-      if (state.streak === 3) spawnAA('giko', null, 180);
-      else if (state.streak === 5) spawnAA('yaruo', null, 200);
-      else if (state.streak === 7) spawnAA('kitaLine', 22, 160);
+      // キューの次回排出時刻が未設定なら 280〜420ms 後に設定
+      const now = performance.now();
+      if (state.nextBurstDrainTs <= now) {
+        state.nextBurstDrainTs = now + 280 + Math.random() * 140;
+      }
+
+      if (state.streak === 3) spawnAA('giko', null, 220);
+      else if (state.streak === 5) spawnAA('yaruo', null, 240);
+      else if (state.streak === 7) spawnAA('banzai', 21, 200);
+      else if (state.streak === 10) spawnAA('majiKami', 22, 220);
       else if (state.okCount > 0 && state.okCount % 10 === 0 && !state.triggeredOkMilestones.has(state.okCount)) {
         state.triggeredOkMilestones.add(state.okCount);
-        spawnAA('monaa', null, 240);
+        spawnAA('monaa', null, 260);
       }
     }
 
@@ -1551,10 +1846,10 @@
         return;
       }
 
-      const pool = state.currentSessionSec < 300 ? COMMENT_POOLS.wrongEarly : COMMENT_POOLS.wrongLater;
-      spawnDanmaku(pickRandomUnique(pool), { tone: 'default', scale: 'md' });
+      spawnDanmaku(pickRandomUnique(COMMENT_POOLS.wrong), { tone: 'default', scale: 'md' });
       if (Math.random() < 0.34) {
-        spawnAA(Math.random() < 0.65 ? 'shobon' : 'shii', null, 180);
+        const aaChoices = ['shobon', 'shii', 'yukkuri'];
+        spawnAA(aaChoices[Math.floor(Math.random() * aaChoices.length)], null, 180);
       }
     }
 
@@ -1571,23 +1866,26 @@
         spawnDanmaku(pickRandomUnique(COMMENT_POOLS.tap), {
           tone: i === 0 ? 'cyan' : i === 1 ? 'gold' : 'subtle',
           scale: i === 0 ? 'lg' : 'md',
-          delay: i * 130
+          delay: i * 170
         });
       }
-      if (Math.random() < 0.25) {
-        spawnAA(Math.random() < 0.5 ? 'ocha' : 'ouenSquad', null, 200);
+      if (Math.random() < 0.28) {
+        const tapAAs = ['ocha', 'ouenSquad', 'fightingPose', 'yaranaio', 'keirei'];
+        spawnAA(tapAAs[Math.floor(Math.random() * tapAAs.length)], null, 200);
       }
     }
 
     // =========================================================================
-    // 節目時報チェック（10分 / 30分 / 60分）
+    // 節目時報チェック（10分 / 30分 / 45分 / 60分 / 90分）
     // =========================================================================
     function checkTimeSignals() {
       const sec = state.currentSessionSec;
       const milestones = [
-        { sec: 600,  label: '【定期】>>1が10分突破した模様！完全に軌道に乗ったお', aa: 'shakiinLine' },
-        { sec: 1800, label: '【定期】>>1が30分突破した模様！休憩と水分補給も忘れずにな', aa: 'ocha' },
-        { sec: 3600, label: '【定期】>>1が60分突破！！伝説の長時間プレイヤー認定', aa: 'legend' }
+        { sec: 600,  label: '【定期】>>1が10分突破した模様！完全に軌道に乗ったお', aa: 'shakiinLine', tone: 'gold' },
+        { sec: 1800, label: '【定期】>>1が30分突破した模様！後半戦も安定稼働中だお', aa: 'ocha', tone: 'gold' },
+        { sec: 2700, label: '【定期】>>1が45分突破！！60分（1時間）までラストスパート', aa: 'fightingPose', tone: 'amber' },
+        { sec: 3600, label: '【祝・60分突破】>>1が1時間完走達成！！鉄人の領域へ突入', aa: 'legend60', tone: 'gold' },
+        { sec: 5400, label: '【神話】>>1が90分（1時間半）突破！！大学講義1コマ完走レベル', aa: 'keirei', tone: 'red' }
       ];
 
       for (const m of milestones) {
@@ -1595,15 +1893,18 @@
           state.triggeredTimeSignals.add(m.sec);
           addRes(8);
           const titleEl = document.getElementById('threadTitle');
-          if (titleEl) titleEl.textContent = m.label;
-          spawnDanmaku(m.label, { tone: 'gold', scale: 'lg', fixed: true });
+          if (titleEl) {
+            const partSuffix = state.threadPart >= 2 ? ` Part.${state.threadPart}` : '';
+            titleEl.textContent = `${m.label}${partSuffix}`;
+          }
+          spawnDanmaku(m.label, { tone: m.tone, scale: 'lg', fixed: true });
           spawnAA(m.aa, 20, 180);
         }
       }
     }
 
     // =========================================================================
-    // タイマー制御（開始 / 一時停止 / 0.8秒長押しリセット）
+    // タイマー制御
     // =========================================================================
     function togglePlayPause() {
       state.isRunning = !state.isRunning;
@@ -1667,7 +1968,9 @@
       state.streak = 0;
       state.bestStreak = 0;
       state.resNumber = 1;
+      state.threadPart = 1;
       state.ambientElapsed = 0;
+      state.correctBurstQueue = [];
       state.triggeredTimeSignals.clear();
       state.triggeredOkMilestones.clear();
 
@@ -1727,7 +2030,7 @@
     }
 
     // =========================================================================
-    // UI レンダリング（プロフィール・スレタイ・ステータスピル・ピア・ログ）
+    // UI レンダリング（1000レス無限カウント＆Part.2〜表示対応）
     // =========================================================================
     function updateProfileUI() {
       const badge = document.getElementById('myIdBadgeText');
@@ -1777,7 +2080,8 @@
       const titleEl = document.getElementById('threadTitle');
       if (!countEl || !titleEl) return;
 
-      countEl.textContent = `[${Math.min(state.resNumber, 1000)}]`;
+      // 1000上限を撤廃し、そのまま無限カウント（[1001], [1002]...）
+      countEl.textContent = `[${state.resNumber}]`;
 
       const score =
         (state.solvedSession * 1.2) +
@@ -1791,7 +2095,10 @@
         if (score >= stage.minScore) chosen = stage.title;
         else break;
       }
-      titleEl.textContent = chosen;
+
+      // 1000レス突破後は Part.2, Part.3... を末尾に自動付与
+      const partLabel = state.threadPart >= 2 ? ` Part.${state.threadPart}` : '';
+      titleEl.textContent = `${chosen}${partLabel}`;
     }
 
     function updateCountersAndIndicators() {
@@ -1804,7 +2111,6 @@
       document.getElementById('rateValue').textContent = rateStr;
       document.getElementById('todayTotalValue').textContent = formatHM(state.todayTotalSec);
 
-      // 5問チケット進捗ドット（下部ピル ＆ ドロワー内）
       const bottomDots = document.getElementById('ticketMeterDots')?.children;
       const drawerDots = document.getElementById('drawerTicketDots')?.children;
       for (let i = 0; i < 5; i++) {
@@ -1821,7 +2127,6 @@
         }
       }
 
-      // 下部ピル：チケット保有バッジ（✉ N：>0のとき点灯）
       const ticketBadge = document.getElementById('statusTicketBadge');
       const ticketCountEl = document.getElementById('statusTicketCount');
       if (ticketBadge && ticketCountEl) {
@@ -1838,7 +2143,6 @@
         }
       }
 
-      // 下部ピル：未採点バッジ（✓ N：>0のときアンバー点灯）
       const pendingBadge = document.getElementById('pendingBadge');
       const pendingValue = document.getElementById('pendingCountValue');
       if (pendingBadge && pendingValue) {
@@ -1852,7 +2156,6 @@
         }
       }
 
-      // ドロワー内チケット＆送信ボタン制御
       const drawerTicketCount = document.getElementById('drawerTicketCount');
       const drawerStatus = document.getElementById('drawerTicketStatusText');
       const sendBtn = document.getElementById('sendPeerMsgBtn');
@@ -1877,7 +2180,7 @@
     }
 
     // =========================================================================
-    // 並走ピアのライブ秒数計算 ＆ 3段階ソート（勉強中 → オンライン待機 → オフライン残留）
+    // 並走ピア一覧レンダリング（勉強中 → オンライン待機 → オフライン残留）
     // =========================================================================
     function computePeerView(peer) {
       const now = Date.now();
@@ -1903,7 +2206,6 @@
         }
       }
 
-      // ソート優先度: 0=勉強中, 1=オンライン待機, 2=オフライン
       const rank = isStudying ? 0 : (isLiveOnline ? 1 : 2);
 
       return {
@@ -1942,7 +2244,6 @@
       const countEl = document.getElementById('studyingPeerCount');
       const dotEl = document.getElementById('peerStudyingDot');
 
-      // 自分の最新レコードを含めた全ユーザー一覧を生成
       const merged = { ...state.peersMap };
       merged[state.myId] = {
         id: state.myId,
@@ -2141,7 +2442,6 @@
         const app = initializeApp(firebaseConfig);
         state.db = getDatabase(app);
 
-        // 1. 接続ステータス ＆ onDisconnect プレゼンス登録
         const connectedRef = ref(state.db, '.info/connected');
         onValue(connectedRef, (snap) => {
           const connected = snap.val() === true;
@@ -2163,7 +2463,6 @@
           handleFirebaseError(err);
         });
 
-        // 2. 全並走ユーザー購読（オフラインも残す）
         const usersRef = ref(state.db, 'users');
         onValue(usersRef, (snap) => {
           state.peersMap = snap.val() || {};
@@ -2174,10 +2473,8 @@
           handleFirebaseError(err);
         });
 
-        // 3. リアルタイムメッセージ購読（直近60件）
         const messagesQuery = query(ref(state.db, 'messages'), limitToLast(60));
 
-        // 初期同期完了フラグ（ロード直後の既存メッセージ連発フラッシュを防ぐ）
         setTimeout(() => {
           state.initialMessagesSynced = true;
         }, 1800);
@@ -2215,7 +2512,6 @@
             saveMyLogsLocal();
             renderMyLogList();
 
-            // ページ読み込み後に届いた他ユーザーからの新着メッセージのみ VIP演出発火
             const isFreshLiveArrival =
               state.initialMessagesSynced || createdTs >= (state.bootTimestamp - 5000);
 
@@ -2234,7 +2530,6 @@
           handleFirebaseError(err);
         });
 
-        // 4. 軽量15秒ハートビート（オンライン維持＆累計時間同期）
         setInterval(() => {
           if (state.isConnected) {
             syncMyUserToFirebase();
@@ -2246,9 +2541,6 @@
       }
     }
 
-    // =========================================================================
-    // レス送信処理（チケット1枚消費 → Firebase messages/ へ push）
-    // =========================================================================
     async function sendPeerMessage() {
       const input = document.getElementById('peerMsgInput');
       const text = (input?.value || '').trim().slice(0, 24);
@@ -2293,7 +2585,7 @@
     }
 
     // =========================================================================
-    // メイン時計・タイマー・弾幕ループ
+    // メイン時計・タイマー・弾幕ループ（正解時間差キュー排出込み）
     // =========================================================================
     function updateClockUI() {
       const now = new Date();
@@ -2317,7 +2609,6 @@
 
         updateClockUI();
 
-        // 朝4:00 日付切り替えチェック
         const latestDayKey = getStudyDayKey();
         if (latestDayKey !== state.todayKey) {
           state.todayKey = latestDayKey;
@@ -2329,7 +2620,6 @@
           updateCountersAndIndicators();
         }
 
-        // 自分の勉強時間加算（Date.nowベースでバックグラウンド復帰時もズレなし）
         if (state.isRunning && state.sessionStartedAt > 0) {
           const activeDelta = Math.max(0, Math.floor((Date.now() - state.sessionStartedAt) / 1000));
           state.currentSessionSec = state.sessionBaseSec + activeDelta;
@@ -2343,14 +2633,24 @@
           if (state.currentSessionSec % 20 === 0) updateThreadStatus();
         }
 
-        // PEERドロワーが開いている間は並走メンバーの稼働秒数を毎秒ライブ更新
         const peerDrawer = document.getElementById('peerDrawer');
         if (peerDrawer && !peerDrawer.classList.contains('translate-x-full')) {
           renderPeerList();
         }
       }
 
-      // AI定期弾幕（VIP人間レス表示中の一時停止中は生成を待機）
+      // 正解（○）バーストキューの時間差排出（約280ms〜460ms間隔で1つずつ流し団子防止）
+      if (state.correctBurstQueue.length > 0 && timestamp >= state.nextBurstDrainTs) {
+        const item = state.correctBurstQueue.shift();
+        spawnDanmaku(item.text, {
+          tone: item.tone,
+          scale: item.scale,
+          delay: 0
+        });
+        state.nextBurstDrainTs = timestamp + 280 + Math.random() * 180;
+      }
+
+      // AI定期弾幕
       if (state.isRunning && performance.now() >= state.aiPauseUntil) {
         state.ambientElapsed += 16.6;
         if (state.ambientElapsed >= state.nextAmbientDelay) {
@@ -2368,9 +2668,6 @@
       requestAnimationFrame(mainLoop);
     }
 
-    // =========================================================================
-    // クリップボードコピー（iFrame/iPad Safari安全な execCommand 優先）
-    // =========================================================================
     function copyIdToClipboard() {
       const text = state.myId;
       const temp = document.createElement('textarea');
@@ -2393,9 +2690,6 @@
       }
     }
 
-    // =========================================================================
-    // UI イベント初期化
-    // =========================================================================
     function setupUIEvents() {
       const peerDrawer = document.getElementById('peerDrawer');
       const logDrawer = document.getElementById('logDrawer');
@@ -2406,7 +2700,6 @@
         logDrawer.classList.add('translate-x-full');
       }
 
-      // PEERドロワー開閉
       document.getElementById('togglePeerBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         const isClosed = peerDrawer.classList.contains('translate-x-full');
@@ -2430,7 +2723,6 @@
         renderPeerList();
       });
 
-      // LOGドロワー開閉
       document.getElementById('toggleLogBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         const isClosed = logDrawer.classList.contains('translate-x-full');
@@ -2456,7 +2748,6 @@
         showToast('ローカルのログ表示をクリアしました');
       });
 
-      // プロフィール設定モーダル
       document.getElementById('profileBadgeBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         updateProfileUI();
@@ -2499,7 +2790,6 @@
         showToast('プロフィールを保存しました');
       });
 
-      // レス入力・プリセット・送信
       const msgInput = document.getElementById('peerMsgInput');
       const charCounter = document.getElementById('charCounter');
 
@@ -2528,12 +2818,10 @@
         sendPeerMessage();
       });
 
-      // ドロワー・モーダル内部クリックの伝播防止
       [peerDrawer, logDrawer, profileModal].forEach(el => {
         el.addEventListener('click', (e) => e.stopPropagation());
       });
 
-      // メイン操作ドック
       document.getElementById('playPauseBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         togglePlayPause();
@@ -2554,7 +2842,6 @@
         onIncorrectPress();
       });
 
-      // 背景タップ（ドロワーが開いていれば閉じて、閉じていれば応援弾幕）
       document.body.addEventListener('click', (e) => {
         if (e.target.closest('button') || e.target.closest('aside') || e.target.closest('#profileModal')) return;
         const peerOpen = !peerDrawer.classList.contains('translate-x-full');
@@ -2567,9 +2854,6 @@
       });
     }
 
-    // =========================================================================
-    // 起動エントリーポイント
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
       updateProfileUI();
@@ -2581,7 +2865,6 @@
       setupUIEvents();
       initFirebase();
 
-      // 初回アクセス時のみ表示名セットアップモーダルを開く
       if (state.isFirstVisit) {
         const modal = document.getElementById('profileModal');
         modal.classList.remove('hidden');
