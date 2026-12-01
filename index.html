@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NOTHING // STUDY THREAD [LIVE]</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       基本リセット ＆ Nothing OS モノクロ・ドットマトリクス設計
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #000000;
+      color: #F5F5F5;
+      font-family: 'DotGothic16', 'Share Tech Mono', monospace;
+      cursor: pointer;
+    }
+
+    /* Nothing OS マットブラック＆微細ドットマトリクス背景 */
+    .nothing-matrix {
+      background-color: #000000;
+      background-image:
+        radial-gradient(rgba(245, 245, 245, 0.085) 1px, transparent 1px),
+        radial-gradient(rgba(215, 25, 33, 0.05) 1px, transparent 1px);
+      background-size: 22px 22px, 66px 66px;
+      background-position: 0 0, 11px 11px;
+    }
+
+    .font-ndot {
+      font-family: 'DotGothic16', 'Share Tech Mono', monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .font-mono-num {
+      font-family: 'Share Tech Mono', 'DotGothic16', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 2ch アスキーアート専用等幅レイアウト（ズレ・合字完全防止） */
+    .font-aa {
+      font-family: 'DotGothic16', 'Share Tech Mono', monospace;
+      font-variant-ligatures: none;
+      line-height: 1.15;
+      letter-spacing: 0;
+      white-space: pre;
+    }
+
+    /* 時計背後の微細な黒ラジアル保護（弾幕通過時も時計の視認性を維持） */
+    .clock-backdrop {
+      background: radial-gradient(
+        ellipse at center,
+        rgba(0, 0, 0, 0.82) 0%,
+        rgba(0, 0, 0, 0.48) 52%,
+        rgba(0, 0, 0, 0) 76%
+      );
+    }
+
+    /* =========================================================================
+       弾幕・AA・人間VIPカプセル・画面端「チカッ」アニメーション
+       ========================================================================= */
+    @keyframes danmakuFlow {
+      0%   { transform: translate3d(102vw, 0, 0); }
+      100% { transform: translate3d(-175%, 0, 0); }
+    }
+
+    @keyframes vipDanmakuFlow {
+      0%   { transform: translate3d(102vw, 0, 0); }
+      100% { transform: translate3d(-155%, 0, 0); }
+    }
+
+    @keyframes aaFlow {
+      0%   { transform: translate3d(102vw, 0, 0); }
+      100% { transform: translate3d(-190%, 0, 0); }
+    }
+
+    @keyframes fixedBanner {
+      0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.95); }
+      12%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      84%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.97); }
+    }
+
+    /* 新着リアルレス受信時の画面端「チカッ」マイクロフラッシュ（約480ms） */
+    @keyframes screenEdgeFlash {
+      0% {
+        box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0);
+      }
+      22% {
+        box-shadow:
+          inset 0 0 26px 2px rgba(255, 255, 255, 0.48),
+          inset 0 0 3px 1px rgba(255, 255, 255, 0.88);
+      }
+      100% {
+        box-shadow: inset 0 0 0 0 rgba(255, 255, 255, 0);
+      }
+    }
+
+    .edge-flash-active {
+      animation: screenEdgeFlash 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes festivalHue {
+      0%   { color: #D71921; }
+      25%  { color: #F59E0B; }
+      50%  { color: #00F5D4; }
+      75%  { color: #60A5FA; }
+      100% { color: #D71921; }
+    }
+
+    @keyframes borderFestival {
+      0%   { border-color: rgba(215, 25, 33, 0.85); box-shadow: 0 0 22px rgba(215, 25, 33, 0.35); }
+      50%  { border-color: rgba(245, 158, 11, 0.85); box-shadow: 0 0 22px rgba(245, 158, 11, 0.35); }
+      100% { border-color: rgba(215, 25, 33, 0.85); box-shadow: 0 0 22px rgba(215, 25, 33, 0.35); }
+    }
+
+    .festival-active {
+      animation: borderFestival 0.8s linear infinite !important;
+    }
+
+    /* AI自動弾幕ノード（時計 z-30 の背後 z-20 を控えめな透過で通過） */
+    .danmaku-node {
+      position: absolute;
+      left: 0;
+      white-space: nowrap;
+      font-family: 'DotGothic16', 'Share Tech Mono', monospace;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      will-change: transform;
+      opacity: 0.76;
+      text-shadow:
+        -1.5px -1.5px 0 #000000,
+         1.5px -1.5px 0 #000000,
+        -1.5px  1.5px 0 #000000,
+         1.5px  1.5px 0 #000000,
+         0px    3px  12px rgba(0, 0, 0, 0.96);
+      animation-name: danmakuFlow;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    /* 人間からのリアルレス VIPカプセル（z-35：上部特等席・埋もれ完全防止） */
+    .vip-danmaku-node {
+      position: absolute;
+      left: 0;
+      z-index: 35;
+      white-space: nowrap;
+      pointer-events: none;
+      will-change: transform;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 18px;
+      border-radius: 9999px;
+      background: rgba(12, 12, 12, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.95), 0 0 18px rgba(215, 25, 33, 0.28);
+      animation-name: vipDanmakuFlow;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    .aa-node {
+      position: absolute;
+      left: 0;
+      pointer-events: none;
+      will-change: transform;
+      opacity: 0.86;
+      text-shadow:
+        -1.5px -1.5px 0 #000000,
+         1.5px -1.5px 0 #000000,
+        -1.5px  1.5px 0 #000000,
+         1.5px  1.5px 0 #000000,
+         0px    4px  16px rgba(0, 0, 0, 0.98);
+      animation-name: aaFlow;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    .fixed-node {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-family: 'DotGothic16', monospace;
+      pointer-events: none;
+      z-index: 36;
+      text-shadow:
+        -2px -2px 0 #000000,
+         2px -2px 0 #000000,
+        -2px  2px 0 #000000,
+         2px  2px 0 #000000,
+         0px  4px  18px rgba(0, 0, 0, 0.98);
+      animation: fixedBanner 3.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tone-gold    { color: #FDE047; opacity: 0.92; filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.4)); }
+    .tone-red     { color: #D71921; opacity: 0.94; filter: drop-shadow(0 0 10px rgba(215, 25, 33, 0.5)); }
+    .tone-amber   { color: #F59E0B; opacity: 0.92; filter: drop-shadow(0 0 9px rgba(245, 158, 11, 0.4)); }
+    .tone-cyan    { color: #67E8F9; opacity: 0.88; filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.3)); }
+    .tone-emerald { color: #6EE7B7; opacity: 0.9;  filter: drop-shadow(0 0 8px rgba(110, 231, 183, 0.3)); }
+    .tone-rainbow { opacity: 0.94; animation: danmakuFlow linear forwards, festivalHue 1.1s linear infinite; }
+    .aa-rainbow   { opacity: 0.94; animation: aaFlow linear forwards, festivalHue 1.2s linear infinite; }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.28; transform: scale(0.8); }
+    }
+    .rec-dot-active {
+      background-color: #D71921;
+      box-shadow: 0 0 10px #D71921;
+      animation: recPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes nothingRipple {
+      0%   { transform: translate(-50%, -50%) scale(0.15); opacity: 0.48; }
+      100% { transform: translate(-50%, -50%) scale(2.5);  opacity: 0; }
+    }
+    .ripple-ring {
+      position: fixed;
+      width: 116px;
+      height: 116px;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(245, 245, 245, 0.38);
+      pointer-events: none;
+      z-index: 15;
+      animation: nothingRipple 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #resetProgressCircle {
+      transition: stroke-dashoffset 0.04s linear;
+    }
+
+    .nothing-btn {
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .nothing-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* スライドドロワー内スクロールバー */
+    .nothing-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .nothing-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .nothing-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="nothing-matrix relative flex flex-col justify-between">
+
+  <!-- 画面端マイクロフラッシュオーバーレイ（新着リアルレス受信時にチカッと発光） -->
+  <div id="edgeFlashOverlay" class="fixed inset-0 pointer-events-none z-50"></div>
+
+  <!-- 全画面弾幕・AA・VIPカプセルレイヤー -->
+  <div id="danmakuStage" class="fixed inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+  <!-- トースト通知（コピー完了やFirebase警告用・alert未使用） -->
+  <div id="toastContainer" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- =========================================================================
+       上部ヘッダーバー
+       - 左側：iPadブラウザの閉じるボタンを確実に避ける余白（pl-16 / sm:pl-20）
+       - 右側：ワイド2chスレタイバー ＋ PEER / LOG トグルボタン
+       ========================================================================= -->
+  <header class="relative z-40 flex items-center justify-between gap-2.5 pl-16 sm:pl-20 pr-3.5 sm:pr-6 pt-3.5 sm:pt-5">
+    <!-- 左側グループ：0.8秒長押しリセット ＋ 自分のIDバッジ -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="resetBtn" type="button" aria-label="Hold to Reset Session" title="0.8秒長押しでセッションリセット"
+              class="nothing-btn relative w-9 h-9 rounded-full border border-white/15 bg-black/85 hover:bg-white/[0.08] hover:border-white/35 flex items-center justify-center text-zinc-400 hover:text-white shrink-0">
+        <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 36 36">
+          <circle id="resetProgressCircle" cx="18" cy="18" r="16" fill="none" stroke="#D71921" stroke-width="2"
+                  stroke-dasharray="100.53" stroke-dashoffset="100.53" stroke-linecap="round" />
+        </svg>
+        <svg class="w-4 h-4 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+
+      <!-- コンパクトID / 表示名バッジ（タップでプロフィール設定モーダル） -->
+      <button id="profileBadgeBtn" type="button" aria-label="User Identity"
+              class="nothing-btn flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-black/85 hover:border-white/40 text-xs font-mono-num text-zinc-200 max-w-[165px] sm:max-w-[200px]">
+        <span id="headerConnDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0 transition-colors"></span>
+        <span id="myIdBadgeText" class="truncate">ID:--------</span>
+      </button>
+    </div>
+
+    <!-- 右側グループ：ワイド2chスレタイピル ＋ PEER ＋ LOG -->
+    <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
+      <!-- ワイド2ch動的スレタイピル -->
+      <div id="threadPill"
+           class="hidden sm:flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-black/85 backdrop-blur-sm max-w-[min(62vw,680px)] min-w-0 pointer-events-none transition-colors duration-300">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-zinc-600 shrink-0"></span>
+        <span id="threadCount" class="font-mono-num text-xs text-[#D71921] font-bold shrink-0">[1]</span>
+        <span id="threadTitle" class="font-ndot text-xs text-zinc-200 truncate">
+          【待機】>>1、机に向かってスレを立てた模様
+        </span>
+      </div>
+
+      <!-- PEER（並走サイドバー）ボタン -->
+      <button id="togglePeerBtn" type="button" aria-label="Open Peer Sidebar"
+              class="nothing-btn relative flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/20 bg-black/85 hover:border-white/50 text-xs font-mono-num text-zinc-100 shrink-0">
+        <span id="peerStudyingDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+        <span>PEER</span>
+        <span id="studyingPeerCount" class="text-zinc-300">0</span>
+      </button>
+
+      <!-- LOG（マイログ）ボタン -->
+      <button id="toggleLogBtn" type="button" aria-label="Open My Log"
+              class="nothing-btn relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/20 bg-black/85 hover:border-white/50 text-xs font-mono-num text-zinc-100 shrink-0">
+        <svg class="w-3.5 h-3.5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>LOG</span>
+        <span id="unreadLogBadge" class="hidden w-2 h-2 rounded-full bg-[#D71921] shadow-[0_0_8px_#D71921]"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       中央：黄金比配置（画面高さの約56%〜58%付近・少し下寄り）の時計＆タイマー
+       ========================================================================= -->
+  <main class="relative z-30 flex-1 flex flex-col items-center justify-center px-4 sm:px-10 pt-14 sm:pt-20 landscape:pt-16 pointer-events-none">
+    <div class="clock-backdrop px-10 sm:px-16 py-6 sm:py-8 rounded-full flex flex-col items-center">
+      <!-- 日付 -->
+      <div id="dateText" class="font-ndot text-xs sm:text-sm tracking-[0.28em] text-zinc-400 uppercase mb-1 sm:mb-2">
+        2026.12.01 TUE
+      </div>
+
+      <!-- 大型デジタル時計（HH:MM + 赤いSS） -->
+      <div class="relative flex items-baseline justify-center drop-shadow-[0_6px_30px_rgba(0,0,0,0.98)]">
+        <div id="clockMain" class="font-mono-num font-light text-6xl sm:text-8xl md:text-9xl landscape:text-7xl md:landscape:text-8xl tracking-tight text-[#F5F5F5] leading-none">
+          00:00
+        </div>
+        <div id="clockSec" class="font-ndot text-2xl sm:text-4xl md:text-5xl landscape:text-3xl md:landscape:text-4xl text-[#D71921] ml-2 sm:ml-3 leading-none">
+          00
+        </div>
+      </div>
+
+      <!-- Nothing OS ドットディバイダー -->
+      <div class="flex items-center gap-1.5 my-3.5 sm:my-5 landscape:my-3 opacity-65">
+        <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
+        <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
+        <span class="w-1 h-1 rounded-full bg-[#D71921]"></span>
+        <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
+        <span class="w-1 h-1 rounded-full bg-[#F5F5F5]"></span>
+      </div>
+
+      <!-- 集中セッションタイマー -->
+      <div id="focusTimer" class="font-ndot text-3xl sm:text-5xl landscape:text-4xl text-zinc-400 tracking-[0.14em] transition-colors duration-300 drop-shadow-[0_4px_24px_rgba(0,0,0,0.98)]">
+        00:00
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       下部：ミニマルステータスピル ＆ 幾何学アイコンドック
+       ========================================================================= -->
+  <footer class="relative z-40 flex flex-col items-center px-4 sm:px-10 pb-5 sm:pb-7 landscape:pb-5 gap-3.5">
+    <!-- ステータスピル：正答率 / 5問チケットゲージ / ✉チケット / ✓未採点 / TODAY累計 -->
+    <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-1.5 rounded-full bg-black/85 border border-white/15 backdrop-blur-sm pointer-events-none">
+      <!-- 正答率 -->
+      <div class="flex items-center gap-1.5 font-mono-num text-xs sm:text-sm text-zinc-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#F5F5F5]/80"></span>
+        <span id="rateValue">--%</span>
+      </div>
+
+      <!-- 5問チケット進捗ドットマトリクス（● ● ● ○ ○） -->
+      <div class="flex items-center gap-1.5 pl-1 border-l border-white/10" id="ticketMeterDots" title="5問で1レスチケット">
+        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
+        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
+        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
+        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
+        <span class="w-2 h-2 rounded-full bg-white/15 transition-all duration-300"></span>
+      </div>
+
+      <!-- チケット保有バッジ（✉ N：1枚以上でアンバー/レッド点灯） -->
+      <div id="statusTicketBadge" class="hidden items-center gap-1 font-mono-num text-xs sm:text-sm text-[#F59E0B] font-bold">
+        <span>✉</span>
+        <span id="statusTicketCount">0</span>
+      </div>
+
+      <!-- 未採点ストックバッジ（✓ N：1問以上でアンバー点灯） -->
+      <div id="pendingBadge" class="hidden items-center gap-1 font-mono-num text-xs sm:text-sm text-[#F59E0B] border-l border-white/15 pl-3">
+        <span>✓</span>
+        <span id="pendingCountValue">0</span>
+      </div>
+
+      <!-- 本日の累計勉強時間（TODAY HH:MM / 朝4:00リセット） -->
+      <div class="flex items-center gap-1.5 font-mono-num text-xs sm:text-sm text-zinc-200 border-l border-white/15 pl-3">
+        <span class="text-[10px] tracking-widest text-zinc-400">TODAY</span>
+        <span id="todayTotalValue" class="text-[#F5F5F5] font-bold">00:00</span>
+      </div>
+    </div>
+
+    <!-- メイン操作ドック（完全アイコンUI：▶/❚❚ ＋ ✓ / ○ / ×） -->
+    <div class="flex items-center justify-center gap-6 sm:gap-10">
+      <!-- 再生 / 一時停止（白円形プライマリボタン） -->
+      <button id="playPauseBtn" type="button" aria-label="Play or Pause"
+              class="nothing-btn w-14 h-14 sm:w-16 sm:h-16 p-3.5 sm:p-4 rounded-full bg-[#F5F5F5] text-black hover:bg-zinc-200 flex items-center justify-center shadow-lg shadow-white/10 shrink-0">
+        <svg id="iconPlay" class="w-5 h-5 sm:w-6 sm:h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="6,4 20,12 6,20" />
+        </svg>
+        <svg id="iconPause" class="w-5 h-5 sm:w-6 sm:h-6 hidden" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="4" width="4" height="16" rx="1" />
+          <rect x="14" y="4" width="4" height="16" rx="1" />
+        </svg>
+      </button>
+
+      <!-- 右ドック：✓ 解いた / ○ 正解 / × 不正解 -->
+      <div id="controlDock" class="flex items-center gap-2.5 sm:gap-4 px-3.5 sm:px-4 py-2 rounded-full border border-white/15 bg-black/85 backdrop-blur-md">
+        <!-- ✓ 解いた（未採点プール追加） -->
+        <button id="solvedBtn" type="button" aria-label="Solve"
+                class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-amber-400/15 hover:border-amber-400/50 flex items-center gap-2.5 sm:gap-3.5 group">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#F59E0B] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span id="solvedCount" class="font-ndot text-lg sm:text-xl text-zinc-100">0</span>
+        </button>
+
+        <!-- ○ 正解 -->
+        <button id="okBtn" type="button" aria-label="Correct"
+                class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.15] hover:border-white/50 flex items-center gap-2.5 sm:gap-3.5 group">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#F5F5F5] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="8.5" />
+          </svg>
+          <span id="okCount" class="font-ndot text-lg sm:text-xl text-[#F5F5F5]">0</span>
+        </button>
+
+        <!-- × 不正解 -->
+        <button id="ngBtn" type="button" aria-label="Incorrect"
+                class="nothing-btn h-12 sm:h-14 px-4 sm:px-6 rounded-full border border-white/15 bg-white/[0.04] hover:bg-[#D71921]/15 hover:border-[#D71921]/55 flex items-center gap-2.5 sm:gap-3.5 group">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#D71921] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+          <span id="ngCount" class="font-ndot text-lg sm:text-xl text-zinc-300 group-hover:text-white transition-colors">0</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       右スライドドロワー①：PEER（Firebase リアルタイム並走メンバー ＋ レス送信）
+       ========================================================================= -->
+  <aside id="peerDrawer"
+         class="fixed top-0 right-0 h-full w-80 sm:w-96 max-w-[92vw] z-50 bg-black/95 border-l border-white/15 backdrop-blur-xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 cursor-default">
+    <div class="flex flex-col min-h-0 flex-1">
+      <!-- ヘッダー ＆ LIVE / OFFLINE 接続ステータス -->
+      <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
+        <div class="flex items-center gap-2.5">
+          <span class="font-mono-num text-sm tracking-widest text-white">PEERS</span>
+          <span id="fbStatusPill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-white/15 bg-white/[0.04] font-mono-num text-[10px] tracking-wider text-zinc-400">
+            <span id="fbStatusDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+            <span id="fbStatusText">OFFLINE</span>
+          </span>
+        </div>
+        <button id="closePeerDrawerBtn" type="button" aria-label="Close Peer Sidebar"
+                class="nothing-btn w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-zinc-400 hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <!-- Firebase エラー通知エリア（権限エラー時のみ表示） -->
+      <div id="fbErrorBanner" class="hidden mt-3 p-2.5 rounded-2xl border border-[#D71921]/50 bg-[#D71921]/10 text-[11px] font-ndot text-red-200"></div>
+
+      <!-- 送信チケットパネル（5問＝1チケット） -->
+      <div class="mt-3.5 p-3 rounded-2xl border border-white/15 bg-white/[0.03]">
+        <div class="flex items-center justify-between text-xs font-mono-num mb-1.5">
+          <span class="text-zinc-400">TICKET (5Q = 1)</span>
+          <span id="drawerTicketCount" class="text-[#F59E0B] font-bold">✉ 0</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div id="drawerTicketDots" class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white/15"></span>
+          </div>
+          <span id="drawerTicketStatusText" class="font-ndot text-[11px] text-zinc-400">あと5問で送信可</span>
+        </div>
+      </div>
+
+      <!-- 宛先 ALL 選択ボタン -->
+      <button id="selectAllTargetBtn" type="button"
+              class="nothing-btn mt-3 w-full flex items-center justify-between px-3.5 py-2 rounded-2xl border border-[#D71921] bg-[#D71921]/10 text-xs font-mono-num text-white">
+        <span>TO: ALL PEERS (全員へ送信)</span>
+        <span id="allTargetCheck" class="text-[10px] text-[#D71921] font-bold">SELECTED</span>
+      </button>
+
+      <!-- リアルタイム並走メンバー一覧（勉強中 → オンライン待機 → オフライン残留） -->
+      <div id="peerListContainer" class="mt-3 flex-1 overflow-y-auto nothing-scroll space-y-2 pr-1">
+        <!-- Firebase users/ データから動的描画 -->
+      </div>
+    </div>
+
+    <!-- レス送信パネル（チケット1枚以上でアンロック） -->
+    <div class="pt-3.5 mt-3 border-t border-white/15">
+      <div class="flex items-center justify-between text-xs font-mono-num text-zinc-400 mb-2">
+        <span class="truncate">TO: <strong id="selectedPeerLabel" class="text-white">ALL</strong></span>
+        <span id="charCounter" class="shrink-0">0/24</span>
+      </div>
+
+      <!-- 1タップ2ch定型句チップ -->
+      <div class="flex flex-wrap gap-1.5 mb-2.5">
+        <button type="button" data-preset="がんばれやｗ" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">がんばれやｗ</button>
+        <button type="button" data-preset="神ペース" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">神ペース</button>
+        <button type="button" data-preset="休憩しろよ" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">休憩しろよ</button>
+        <button type="button" data-preset="一緒に耐えよう" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">一緒に耐えよう</button>
+        <button type="button" data-preset="草" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">草</button>
+        <button type="button" data-preset="おつ" class="preset-res-btn nothing-btn px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.04] hover:border-white/40 text-[11px] font-ndot text-zinc-200">おつ</button>
+      </div>
+
+      <!-- 短文入力＋送信ボタン -->
+      <div class="flex items-center gap-2">
+        <input id="peerMsgInput" type="text" maxlength="24" placeholder="24文字以内でレス..."
+               class="flex-1 min-w-0 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/15 text-xs font-ndot text-white placeholder-zinc-500 focus:outline-none focus:border-white/50" />
+        <button id="sendPeerMsgBtn" type="button" disabled
+                class="nothing-btn px-4 py-2 rounded-full bg-[#D71921] disabled:bg-zinc-800 disabled:text-zinc-500 text-white font-mono-num text-xs font-bold shrink-0">
+          SEND
+        </button>
+      </div>
+      <p id="ticketLockHint" class="mt-1.5 text-[11px] font-ndot text-zinc-500">
+        あと5問で送信可
+      </p>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       右スライドドロワー②：LOG（人間同士の受信・送信リアルレス履歴）
+       ========================================================================= -->
+  <aside id="logDrawer"
+         class="fixed top-0 right-0 h-full w-80 sm:w-96 max-w-[92vw] z-50 bg-black/95 border-l border-white/15 backdrop-blur-xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 cursor-default">
+    <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#F5F5F5]"></span>
+        <span class="font-mono-num text-sm tracking-widest text-white">MY LOG</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clearLogBtn" type="button" title="ローカルログをクリア"
+                class="nothing-btn px-2.5 py-1 rounded-full border border-white/15 text-[11px] font-mono-num text-zinc-400 hover:text-white">
+          CLEAR
+        </button>
+        <button id="closeLogDrawerBtn" type="button" aria-label="Close My Log"
+                class="nothing-btn w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-zinc-400 hover:text-white">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="myLogListContainer" class="mt-3.5 flex-1 overflow-y-auto nothing-scroll space-y-2.5 pr-1">
+      <!-- リアルレス履歴を降順表示 -->
+    </div>
+
+    <div class="pt-3 border-t border-white/15 text-[11px] font-ndot text-zinc-500">
+      ※ 並走仲間からのリアルレスは画面上部の特別カプセルで流れ、ここへ自動保存されます。
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       モーダル：初回IDセットアップ ＆ ニックネーム変更・IDコピー
+       ========================================================================= -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 cursor-default">
+    <div class="w-full max-w-sm rounded-3xl border border-white/20 bg-[#080808] p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#D71921]"></span>
+          <span class="font-mono-num text-xs tracking-widest text-zinc-300">USER IDENTITY</span>
+        </div>
+        <button id="closeProfileModalBtn" type="button" aria-label="Close Modal"
+                class="nothing-btn w-7 h-7 rounded-full border border-white/15 text-xs text-zinc-400 hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <!-- 永続ID表示 ＋ コピーボタン -->
+      <div class="p-3.5 rounded-2xl border border-white/15 bg-black mb-4 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-mono-num text-zinc-500 mb-0.5">PERMANENT ID</div>
+          <div id="modalUserIdDisplay" class="font-mono-num text-lg text-white tracking-wider truncate">ID:--------</div>
+        </div>
+        <button id="copyIdBtn" type="button"
+                class="nothing-btn px-3 py-1.5 rounded-full border border-white/20 bg-white/[0.06] hover:bg-white/[0.14] text-xs font-mono-num text-zinc-200 shrink-0">
+          COPY
+        </button>
+      </div>
+
+      <!-- 任意の表示名（最大10文字・スキップ可） -->
+      <label for="nicknameInput" class="block text-xs font-ndot text-zinc-300 mb-1.5">
+        表示名（任意・最大10文字 / 空欄ならIDのみ）
+      </label>
+      <input id="nicknameInput" type="text" maxlength="10" placeholder="例: れいや / 空欄OK"
+             class="w-full px-4 py-2.5 rounded-full bg-white/[0.06] border border-white/20 text-sm font-ndot text-white placeholder-zinc-500 focus:outline-none focus:border-white mb-5" />
+
+      <div class="flex items-center gap-2">
+        <button id="skipProfileBtn" type="button"
+                class="nothing-btn flex-1 py-2.5 rounded-full border border-white/20 text-zinc-300 hover:text-white font-mono-num text-xs">
+          ID ONLY
+        </button>
+        <button id="saveProfileBtn" type="button"
+                class="nothing-btn flex-[2] py-2.5 rounded-full bg-[#F5F5F5] text-black font-mono-num text-sm font-bold hover:bg-zinc-200">
+          SAVE &amp; SYNC
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       メインアプリケーション＆Firebase Realtime Database 連携モジュール
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      update,
+      push,
+      onValue,
+      onChildAdded,
+      onDisconnect,
+      serverTimestamp,
+      query,
+      limitToLast
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    // =========================================================================
+    // Firebase プロジェクト設定（本番接続用）
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDElrBr6wKUtowKES2ZYLZ1wTyX7QjaSiU",
+      authDomain: "twoch-study-with-friend.firebaseapp.com",
+      databaseURL: "https://twoch-study-with-friend-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "twoch-study-with-friend",
+      storageBucket: "twoch-study-with-friend.firebasestorage.app",
+      messagingSenderId: "864890010923",
+      appId: "1:864890010923:web:dabc234de1ea53a276d96e"
+    };
+
+    // ローカルストレージ永続化キー
+    const STORAGE_KEYS = {
+      PROFILE: 'nothing_study_profile_v2',
+      DAILY: 'nothing_study_daily_v2',
+      MY_LOG: 'nothing_study_mylog_v2'
+    };
+
+    // オフライン判定しきい値（2分間更新がなければオフライン扱い）
+    const STALE_OFFLINE_MS = 120000;
+
+    // =========================================================================
+    // 日付キー（朝4:00切り替え）＆ 固有ID生成ユーティリティ
+    // =========================================================================
+    function getStudyDayKey() {
+      const now = new Date();
+      const shifted = new Date(now.getTime() - 4 * 60 * 60 * 1000);
+      const y = shifted.getFullYear();
+      const m = String(shifted.getMonth() + 1).padStart(2, '0');
+      const d = String(shifted.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function generateRandomId() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      let result = '';
+      for (let i = 0; i < 8; i++) {
+        result += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return result;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatHM(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec || 0));
+      const h = Math.floor(safe / 3600);
+      const m = Math.floor((safe % 3600) / 60);
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatClockSession(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec || 0));
+      const h = Math.floor(safe / 3600);
+      const m = Math.floor((safe % 3600) / 60);
+      const s = safe % 60;
+      if (h > 0) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatTimeHHMM(ts) {
+      const d = ts ? new Date(ts) : new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // アプリ全体ステート（ダミーピア一切なし・実データのみ）
+    // =========================================================================
+    const state = {
+      // ユーザー永続情報
+      myId: '',
+      myName: '',
+      isFirstVisit: false,
+
+      // セッション＆本日累計（朝4:00ロールオーバー）
+      isRunning: false,
+      currentSessionSec: 0,
+      sessionBaseSec: 0,
+      sessionStartedAt: 0,
+      todayTotalSec: 0,
+      todayBaseSec: 0,
+      todayKey: getStudyDayKey(),
+
+      // 問題・バッチ採点・5問チケット
+      solvedSession: 0,
+      solvedToday: 0,
+      pendingCount: 0,
+      batchStartSize: 0,
+      batchOkCount: 0,
+      okCount: 0,
+      ngCount: 0,
+      streak: 0,
+      bestStreak: 0,
+      ticketProgress: 0, // 0..4 (5で1チケット)
+      tickets: 0,
+
+      // スレッド・弾幕制御
+      resNumber: 1,
+      lastTickTs: 0,
+      ambientElapsed: 0,
+      nextAmbientDelay: 2200,
+      aiPauseUntil: 0,
+      triggeredTimeSignals: new Set(),
+      triggeredOkMilestones: new Set(),
+      festivalTimeout: null,
+      wakeLock: null,
+
+      // Firebase リアルタイム同期ステート
+      db: null,
+      isConnected: false,
+      fbError: '',
+      peersMap: {}, // { [uid]: userRecord }
+      selectedTargetId: 'ALL',
+      myLogs: [],
+      seenLogKeys: new Set(),
+      unreadLogs: 0,
+      bootTimestamp: Date.now(),
+      initialMessagesSynced: false
+    };
+
+    // レーン管理（0〜1はVIP専用上部帯、2〜18はAIランダム弾幕）
+    const LANE_COUNT = 19;
+    const laneTimestamps = new Array(LANE_COUNT).fill(0);
+    let lastSelectedLane = -1;
+
+    // 直近18件の重複回避履歴
+    const RECENT_HISTORY_LIMIT = 18;
+    const recentComments = [];
+
+    // =========================================================================
+    // トースト表示（alert不使用）
+    // =========================================================================
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `px-4 py-2 rounded-full border text-xs font-ndot shadow-xl backdrop-blur-md transition-opacity duration-300 ${
+        isError
+          ? 'bg-[#D71921]/90 border-red-300/60 text-white'
+          : 'bg-black/90 border-white/30 text-[#F5F5F5]'
+      }`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 320);
+      }, 2200);
+    }
+
+    // =========================================================================
+    // localStorage 永続化（ID・名前・TODAY累計・チケット・マイログ）
+    // =========================================================================
+    function loadLocalState() {
+      // 1. プロフィール
+      try {
+        const prof = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || 'null');
+        if (prof && prof.myId) {
+          state.myId = String(prof.myId);
+          state.myName = String(prof.myName || '');
+          state.isFirstVisit = false;
+        } else {
+          state.myId = generateRandomId();
+          state.myName = '';
+          state.isFirstVisit = true;
+          saveProfileLocal();
+        }
+      } catch (e) {
+        state.myId = generateRandomId();
+        state.isFirstVisit = true;
+      }
+
+      // 2. 本日の累計・チケット（朝4:00切り替え）
+      const currentKey = getStudyDayKey();
+      state.todayKey = currentKey;
+      try {
+        const daily = JSON.parse(localStorage.getItem(STORAGE_KEYS.DAILY) || 'null');
+        if (daily) {
+          state.tickets = Math.max(0, Number(daily.tickets) || 0);
+          state.ticketProgress = Math.max(0, Math.min(4, Number(daily.ticketProgress) || 0));
+          if (daily.todayKey === currentKey) {
+            state.todayTotalSec = Math.max(0, Number(daily.todayTotalSec) || 0);
+            state.todayBaseSec = state.todayTotalSec;
+            state.solvedToday = Math.max(0, Number(daily.solvedToday) || 0);
+          } else {
+            state.todayTotalSec = 0;
+            state.todayBaseSec = 0;
+            state.solvedToday = 0;
+          }
+        }
+      } catch (e) {
+        state.todayTotalSec = 0;
+        state.solvedToday = 0;
+      }
+      saveDailyLocal();
+
+      // 3. マイログ
+      try {
+        const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.MY_LOG) || '[]');
+        if (Array.isArray(logs)) {
+          state.myLogs = logs.slice(0, 80);
+          state.myLogs.forEach(item => {
+            if (item && item.fbKey) state.seenLogKeys.add(item.fbKey);
+          });
+        }
+      } catch (e) {
+        state.myLogs = [];
+      }
+    }
+
+    function saveProfileLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify({
+          myId: state.myId,
+          myName: state.myName
+        }));
+      } catch (e) {}
+    }
+
+    function saveDailyLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DAILY, JSON.stringify({
+          todayKey: state.todayKey,
+          todayTotalSec: state.todayTotalSec,
+          solvedToday: state.solvedToday,
+          tickets: state.tickets,
+          ticketProgress: state.ticketProgress
+        }));
+      } catch (e) {}
+    }
+
+    function saveMyLogsLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MY_LOG, JSON.stringify(state.myLogs.slice(0, 80)));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // Screen Wake Lock API（タイマー稼働中はiPad画面消灯を防止）
+    // =========================================================================
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !state.wakeLock) {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          state.wakeLock.addEventListener('release', () => {
+            state.wakeLock = null;
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (state.wakeLock) {
+          await state.wakeLock.release();
+          state.wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.isRunning) {
+        requestWakeLock();
+      }
+    });
+
+    // =========================================================================
+    // 2ch/5ch 文脈連動AI弾幕データベース（全9カテゴリ 30〜38種ずつ）
+    // =========================================================================
+    const COMMENT_POOLS = {
+      // 1. 待機・アイドル状態（32種）
+      idle: [
+        'wktk', 'スレ立てたお', '机に向かっただけで偉い', 'まずはスタート押そうぜ',
+        '準備万端だな (｀・ω・´)', 'さあ始めるかお！', '1ゲット狙いの住民が待機中',
+        '▶ 押したら実況スタートだお', '参考書開いただけでもう半分勝ち', '今日のノルマ軽く片付けようぜ',
+        '（　＾ω＾）wktkして待ってるお', '深呼吸したらスタート押そう', '筆記用具の配置よし！いつでもいけるな',
+        '実況民が席に着きました', '今日の>>1はやる気満々らしいぞ', 'まずは1ページだけ開いてみるか',
+        'タイマーの ▶ が押されるのを待ってるお', 'ここが今日の作業スレですか？', '保守支援！いつでも始められるぞ',
+        'スマホを伏せてスタート押すだけで勝てる', '静かな闘志がみなぎっているな', '最初の5分さえ乗り切ればこっちのもの',
+        '（｀・ω・´）準備体操はOKかお？', '飲み物の準備はできたか？', '1ゲット！今日も応援するぞ',
+        'スレ立て乙！さあ始めようぜ', '試験前の追い込みスレはここですか', '>>1がペンを握る瞬間を待機中',
+        '今日やる範囲を決めただけでも優勝', 'ゆるく始めてガッツリ進める作戦だな', '静寂の勉強部屋いいな',
+        'さあ1問目を開こうぜ'
+      ],
+
+      // 2. Phase 1：開始直後 0〜3分 ウォーミングアップ期（36種）
+      phase1: [
+        'お、始まったか', 'まずは1問目だな', 'エンジン温めていこうぜ', '参考書開いただけで優勝',
+        '最初の3分が一番えらい', 'よっしゃ実況スタートだお！', 'wktkが止まらない',
+        '支援！まずは軽くウォームアップ', '1ゲット！！応援してるぞ', '導入クリアおめでとうｗ',
+        '一番ハードル高い「開始」を突破したな', 'ゆっくり脳みそ起こしていこうぜ', '最初はスロースタートで全然OK',
+        '（｀・ω・´）ｼｬｷｰﾝ！始動確認', '机に向かった>>1に拍手8888', 'まずは1ページ目からコツコツだお',
+        'ペン持っただけで今日の勝ち確定', '序盤は焦らずリズム作っていこう', 'おお、ちゃんと始めてて偉すぎ',
+        'ここからの数分で一気に乗れるぞ', '実況民が静かに見守り始めました', '良スレの予感しかしない',
+        'スタートダッシュ成功だな！', 'まずは目の前の1行に集中だお', '脳のアイドリング開始確認！',
+        'よし、まずは肩慣らしからだ', 'ページめくる音が聞こえてきそう', 'いい入り方してるじゃん',
+        '最初の一歩がちゃんと踏み出せたな', '（　´∀｀）ゆっくりギア上げていこうぜ', 'ウォーミングアップ良好！',
+        'まずは基礎のウォームアップだな', 'よしよし、いいスタートだお', 'この調子で最初の壁を越えよう',
+        'スタートボタンを押せた時点で勝ち組', 'まずは手を動かすところからだな'
+      ],
+
+      // 3. Phase 2：軌道期 3〜15分 リズム定着（36種）
+      phase2: [
+        'お、リズム出てきたな', 'いい感じのペース', 'スマホ触ってなくて偉い', '手が止まってないの強い',
+        '順調に消化してて草', '完全に軌道に乗ったなこれ', '脳みそ温まってきた感じするな',
+        'いいぞいいぞ、その調子だお！', '作業興奮スイッチ入ってきたな', '集中モードにシフトしつつある',
+        '保守＆支援！いい流れだ', 'ページ進むの速くなってきたな', '（　´∀｀）いいペースだお',
+        '(*ﾟ∀ﾟ)o彡ﾟ 勉強！勉強！', 'サクサク進んでて気持ちいいな', '3分の壁を軽々突破してて草',
+        '今の>>1、かなりノッてるぞ', '知識がどんどん吸収されていく音', 'シャーペンのノック音がリズミカル',
+        'この調子でガンガンいこうぜ！', 'メモが増えてきていい感じ', 'ライバルが動画見てる間に差がついてるぞ',
+        'おお、いい感じに波に乗ってきたな', '最初のダレる時間帯を突破したか', 'じわじわ勢い出てきて草',
+        '安定感あるペース配分だな', 'このテンポ維持できたら強いぞ', '目の前の問題にスッと入ってる感じある',
+        '余計なこと考えず淡々と進めてるの偉い', '（｀・ω・´）よし、いい巡航速度だ', '順調そのものだな',
+        'テンポ良く積み上がってるぞ', '勉強モードに完全に切り替わったな', 'よし、このまま15分の大台へ',
+        '集中エンジンが安定稼働し始めたお', 'コツコツが一番最強なんだよな'
+      ],
+
+      // 4. Phase 3：ゾーン突入期 15〜30分 ガチ集中（36種）
+      phase3: [
+        '驚異の集中力', '完全にゾーン入ったな', 'お前ら>>1を見習え', '集中力バケモノかよ',
+        '>>1が本気出し始めた件', '15分超えてからが本番だよな', '静かな闘志を感じるお',
+        '>>1の背中にオーラ見えてきた', '実況民も息を呑む集中力', '( ﾟдﾟ ) 完全にゾーン入ってる…',
+        '脳内CPUがフル稼働してて草', '周りの音が消えてるタイプの集中だこれ', 'VIPクオリティの集中力',
+        '今日の>>1は一味違うな', 'プロ受験生の風格が出てきた', 'もはや職人芸の域',
+        '合格通知がアップを始めました', 'この時間帯の>>1、誰にも止められない', '神スレの風格が漂ってきたな',
+        '>>1の机の周りだけ時空が歪んでるレベル', '888888888888', '15分ぶっ通しはガチ勢の証',
+        '処理速度がさっきより明らかに上がってるぞ', 'フロー状態突入を確認しました', '雑念ゼロの境地だな',
+        '完全に無双フェーズに入った模様', 'このまま30分コースいけそうだな', '>>1の集中力、分けてくれｗｗ',
+        '静かに淡々と強いのが一番ヤバい', 'スレ住民が正座して見守っている件', '圧倒的な作業密度で草',
+        '脳のメモリが試験範囲に100%割り当てられてる', '神回確定の空気感が出てきた', '（｀・ω・´）b 完璧なゾーンだお',
+        'ここまで深く潜れるの凄すぎ', '今日の仕上げモード入ったな'
+      ],
+
+      // 5. Phase 4：長期戦・伝説期 30分〜（36種）
+      phase4: [
+        '30分超えキタコレ', '伝説の始まり', '>>1の集中力が限界突破してる件', 'そろそろ目休めながらいけよ',
+        '最強の受験生現る', '30分以上ぶっ通しとか凄すぎだろ…', '>>1が人間卒業してる件', '水分補給も忘れずにな！',
+        'ここが合格者の集まるスレですか？', 'お前がナンバーワンだ', '伝説の1ページ目が今書かれている',
+        '1000ゲットまで一緒に走るぞ', '姿勢ちょっと直して肩回すといいぞ', '>>1の努力量がレベチすぎる',
+        'この時間積み上げてるの本当に強い', '神回認定！！住民総立ち', '試験会場の覇者になる未来しか見えない',
+        '最後まで駆け抜けろお！！', '時計見る余裕すらなくて草（褒め言葉）', '（｀・ω・´）b ｸﾞｯｼﾞｮﾌﾞすぎる',
+        '長時間耐久スレの本領発揮だな', 'このスタミナは本番でも絶対武器になる', 'もはや修行僧のメンタル',
+        '30分の壁を超えた者だけが見える景色', '圧倒的継続力にスレ民感動の涙', 'ここからの1分1秒が全部差になるぞ',
+        'マジで尊敬するレベルの粘り強さ', '適度に瞬きして目も大事にな！', '今日の>>1は止められない伝説回',
+        '殿堂入りスレ待ったなし', 'この積み上げは絶対に裏切らないぞ', '限界の向こう側に行ってて草',
+        '試験当日までこの背中を追うお', '持久戦最強プレイヤー現る', 'もう誰も>>1を止められない',
+        '（　´∀｀）マジで凄いぞ、お前が覇者だ'
+      ],
+
+      // 6a. 「解いた（✓）」序盤 0〜5分（18種）
+      solveEarly: [
+        'まず1問突破！いいスタートだお', '初動の1問が一番重いのにクリア偉い', 'よし、手が動き始めたな！',
+        'エンジン温まりながら1問消化！', '未採点ストック追加！丸つけ楽しみだな', 'サクッと最初の問題クリア！',
+        '（｀・ω・´）まずは1問片付けたお', 'いい導入ペースだな！次いこうぜ', 'ウォーミングアップ順調で草',
+        '最初の数問を淡々と解くの強すぎ', 'ペンが滑らかに動いてるな', 'よっしゃ1問完了！この調子',
+        'まずはテンポ作りからだお', '1問クリア確認！波に乗ってきたな', '序盤からサクサク進んでて偉い',
+        '解き進めスタイルかっこいいぞ', '未採点にどんどん溜めていこうぜ', 'いいぞ、最初の勢いバッチリ！'
+      ],
+
+      // 6b. 「解いた（✓）」中盤〜後半 5分〜（20種）
+      solveMidLate: [
+        '1問突破！！ナイス作業スピード', 'ペン止まってなくて偉い！', 'サクサク進んでるな',
+        '未採点ストック増殖中！丸つけが祭りになるぞ', 'よっしゃ1問完了！次いこうぜ', '手が動き続けてるのマジで強い',
+        'テンポ良すぎワロタｗｗｗ', 'どんどん解いていくスタイル最高', '処理速度上がってきてるぞ！',
+        '迷わず解き進めるの最高にいいリズム', '1問完了！積み上げが数字で見えるの気持ちいい', 'ナイス解答プロセス！次もその調子',
+        'この調子で見開き1ページ制覇しようぜ', '着実に前へ進んでるな>>1！', '（　´∀｀）サクッと1問クリアだモナー',
+        '量産体制に入ってて草', 'まとめて丸つけするときの快感のために溜めろ！', '安定の解答マシン化してるな',
+        '1問ずつ確実に経験値入ってるぞ', 'このスピード感は本物だお'
+      ],
+
+      // 7. 「正解（○）」褒め・連勝・祭り（38種）
+      correct: [
+        '天才か？', 'ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!', '>>1は神', '完全に理解したな',
+        'ナイスだお！！', '88888888', 'キレキレで草', '瞬殺でワロタｗｗｗ',
+        '脳みそ冴えわたってるな', 'その調子だモナー！！', '余裕すぎて草', '完璧な仕上がりだお',
+        'うおおおナイス解答！！', '合格点にまた一歩近づいた！', '神降臨', 'うおおおおおおお！！',
+        '理解度エグすぎｗｗｗｗｗ', '無双モード突入！！', '>>1が試験会場の覇者になる件', '正解ラッシュ気持ちよすぎ',
+        '完璧！文句なしのマルだお', '（｀・ω・´）b ｼｬｷｰﾝ！お見事', '解説いらないレベルの完成度',
+        'その知識、完全に自分のものにしたな', '安定感ヤバくて草', 'よし！確実に1点積み上げたぞ',
+        'これは満点狙えるムーブ', 'キター！見ててスカッとする正解', '>>1の頭脳が光っている件',
+        'お見事！スレ民大歓喜', 'さっすが>>1だお！', '余裕のよっちゃんで草',
+        '本番でもこの調子でぶち抜こうぜ', '正解の音が心地いいな', '知識の定着率バグってて草',
+        'うますぎる！そのまま連勝伸ばせ！', '完全に攻略完了だな', 'これぞ実力！文句なし！'
+      ],
+
+      // 8a. 「不正解（×）」序盤 0〜5分 ノーカン系（16種）
+      wrongEarly: [
+        'まだエンジン温め中だからノーカンｗ', '序盤のミスは準備体操だからセーフ！', '本番前に気づけて超ラッキー！',
+        '（´・ω・｀）どんまい、まだ始まったばっかだお', '最初の1ミスで脳がシャキッとするやつ', 'ウォーミングアップ中の×はノーカン認定',
+        'よし、ここで引っかかりポイント確認完了', '今間違えたおかげで目が覚めたなｗ', '序盤に弱点見つかるのが一番おいしい',
+        'どんまい！次からエンジン全開だお', '最初のひっかけ回収乙！', '気にすんなお、まだ肩慣らし中だ',
+        '解説チラ見してすぐ次いこうぜ！', '伸びしろしかないスタートだなｗｗ', 'ここで潰せたらマジでラッキー',
+        '印つけておけば本番は絶対取れるぞ'
+      ],
+
+      // 8b. 「不正解（×）」中盤〜後半 前向き・建設的系（18種）
+      wrongLater: [
+        '攻めた結果のミスだな', '間違えた問題が一番記憶に残るやつ', '試験本番じゃなくてよかったな',
+        '伸びしろしかないｗｗｗ', 'むしろ今間違えて大正解', '解説読んだら一瞬でレベルアップするぞ',
+        '弱点発見おめでとう！潰せば無敵だお', 'ここでミスったおかげで本番は絶対間違えない', '惜しい！あと一歩のとこまで来てるぞ',
+        '（　´∀｀）気にすんなお、印つけて次だ！', '今の1ミスは本番の+5点になるやつ', '難所をちゃんと見つけられたのデカいぞ',
+        '復習リストに極上のネタが入ったな', '悔しいミスほど頭に焼き付くんだよな', 'ドンマイ！切り替えて次で取り返そう',
+        '本番で同じ罠が出たらニヤリできるやつだ', 'お、いいところに気づいたな！', 'ミスを拾うために今解いてるんだから大成功'
+      ],
+
+      // 9. 背景タップ（眠気・休憩・気合い入れ）（32種）
+      tap: [
+        'わかる、今ちょっと眠いよなｗ', 'ここまで頑張っただけでも十分偉いぞ', '深呼吸してリセットしようぜ',
+        '眠いなら顔洗ってくるのもアリだおｗ', 'スマホ開く前にあと1問だけやってみるか！', '目線を遠くに向けてから再始動だお',
+        '背伸びして肩回すとスッキリするぞ！', '（´・ω・｀）無理しすぎるなよ、でもあと1問だけやろ？', '1行読むだけでもOK！ハードル下げろ',
+        '>>1ならいけるお (っ´ω`c)', '水ひとくち飲むと脳がシャキッとするぞ！', 'ちょっと肩の力抜いていこうぜ',
+        '集中切れたら1分だけ目を閉じるのも神テク', '画面タップするくらいにはまだ起きてて偉いｗ', 'あと5分だけ踏ん張ってみるかお！',
+        'つらいときほどスレ民が応援してるぞ', '焦らなくて大丈夫、1問ずつ潰そうぜ', 'うーん伸びーーっとして再スタート！',
+        '眠気との戦い、実況民も参戦します', 'ここで踏ん張れたら今日の自分が誇らしくなるぞ', '冷たいお茶でも飲んでリフレッシュだお',
+        '大丈夫、みんな同じところで苦戦してるからな', 'よし、気合い入れ直し完了！', '（｀・ω・´）もうひと踏ん張りいくぞ！',
+        'ちょっと立ち上がってストレッチすると効くぞ', 'キツい瞬間を乗り越えた分だけ強くなるお', 'マイペースでいいんだぞ、止まらなければ勝ち',
+        '画面トントン確認！応援弾幕投下するお', '息抜きしつつコツコツが一番強い', 'よし、次の問題だけ見てみようぜ',
+        '眠気吹っ飛ばせー！！', 'みんな一緒に並走してるからひとりじゃないぞ'
+      ]
+    };
+
+    // 16段階のリアルタイム進化2chスレッドタイトル
+    const THREAD_STAGES = [
+      { minScore: 0,   title: '【待機】>>1、机に向かってスレを立てた模様' },
+      { minScore: 1,   title: '【速報】>>1、参考書を開いて勉強を開始する' },
+      { minScore: 3,   title: '【実況】>>1、ウォーミングアップを順調に進める' },
+      { minScore: 6,   title: '【進行】>>1、問題をサクサク解き進めている模様' },
+      { minScore: 10,  title: '【朗報】>>1、完全にリズムに乗った模様' },
+      { minScore: 15,  title: '【好調】>>1のペンが止まらないとスレで話題に' },
+      { minScore: 22,  title: '【注目】>>1、スマホを封印してガチ集中モードへ' },
+      { minScore: 30,  title: '【採点】>>1、圧倒的スピードで問題を撃破中' },
+      { minScore: 40,  title: '【朗報】>>1、完全にゾーンへ突入した模様' },
+      { minScore: 52,  title: '【覚醒】>>1の集中力がバケモノ級だと住民騒然' },
+      { minScore: 66,  title: '【神回】>>1、驚異の集中力で無双状態に突入' },
+      { minScore: 82,  title: '【驚愕】>>1、長時間ぶっ通しで机に向かい続ける' },
+      { minScore: 100, title: '【伝説】>>1、圧倒的努力量でスレ住民が総立ち' },
+      { minScore: 125, title: '【殿堂】>>1、試験範囲の完全制覇が視野に入る' },
+      { minScore: 155, title: '【神話】>>1、合格者の風格を完全に纏う' },
+      { minScore: 190, title: '【覇者】>>1、1000ゲットまで止まらない伝説回' }
+    ];
+
+    // 12種類の定番2chアスキーアート（単行＋複数行）
+    const AA_PATTERNS = {
+      yaruo: {
+        tone: 'gold',
+        lines: [
+          '　 　 　 ＿＿＿_　　　　ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!',
+          '　 　 ／　　 　 　＼',
+          '　 ／　　─　 　 ─＼　　>>1、完全に理解したお！！',
+          '／ 　　 （●） 　（●） ＼',
+          '|　 　　 　 （__人__）　 　 |',
+          '＼　　 　　 ｀ ⌒´ 　 ,／'
+        ]
+      },
+      monaa: {
+        tone: 'default',
+        lines: [
+          '　 ∧＿∧　　　　お前ら>>1を見習え！！',
+          '　（　´∀｀）　　　その調子だモナー！！',
+          '　（　　　　）',
+          '　｜ ｜　|',
+          '　（_＿）＿）'
+        ]
+      },
+      giko: {
+        tone: 'red',
+        lines: [
+          '　 ∧＿∧　　　　ｼｬｷｰﾝ！！',
+          '　（｀・ω・´）　　覚醒モード突入だゴルァ！！',
+          '　（つ　　と）',
+          '　｜ ｜　|',
+          '　（_＿）＿）'
+        ]
+      },
+      shobon: {
+        tone: 'default',
+        lines: [
+          '　 (´･ω･`)　　　どんまいだお…',
+          '　 (　つ旦O　　 本番前に潰せて神だお',
+          '　 と＿)＿)'
+        ]
+      },
+      shii: {
+        tone: 'cyan',
+        lines: [
+          '　 ∧,,∧　　　　ﾏﾀｰﾘ応援してるよ',
+          '　(,,・∀・)　　　無理しすぎないでね！',
+          '～(_ｕ,ｕﾉ'
+        ]
+      },
+      saitenKanryo: {
+        tone: 'emerald',
+        lines: [
+          '　　　∧＿∧　　　まとめて丸つけ完了！！',
+          '　　 （　´∀｀）　　888888888888！！',
+          '　　（　つ　つ　　　次もガンガン解くお！',
+          '　　 ）　）　）',
+          '　　（_＿）＿）'
+        ]
+      },
+      wasshoi: {
+        tone: 'rainbow',
+        lines: [
+          '　　　　＼　　祭りだワッショイ！！　　／',
+          '　　　∧＿∧　　　∧＿∧　　　∧＿∧',
+          '　　 （　´∀｀）　 （　＾ω＾）　 （｀・ω・´）',
+          '　　 （　つ　つ　 （　つ　つ　 （　つ　つ',
+          '　　 （_＿）＿）　 （_＿）＿）　 （_＿）＿）'
+        ]
+      },
+      kitaLine: {
+        tone: 'gold',
+        lines: ['ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!']
+      },
+      shakiinLine: {
+        tone: 'default',
+        lines: ['(｀・ω・´) ｼｬｷｰﾝ!! 集中力MAX確認']
+      },
+      ocha: {
+        tone: 'cyan',
+        lines: [
+          '　 ∧＿∧　　　　お茶でもどうぞ',
+          '　（　´∀｀）っ旦　水分補給も大事だお'
+        ]
+      },
+      ouenSquad: {
+        tone: 'amber',
+        lines: [
+          '　(*ﾟ∀ﾟ)o彡ﾟ (*ﾟ∀ﾟ)o彡ﾟ (*ﾟ∀ﾟ)o彡ﾟ',
+          '　　勉強！勉強！>>1ファイト！！'
+        ]
+      },
+      legend: {
+        tone: 'gold',
+        lines: [
+          '　　 ＼　 伝説の長時間プレイヤー降臨 　／',
+          '　　　　　　　 ∧＿∧',
+          '　　　　　　　（｀・ω・´）b ｸﾞｯｼﾞｮﾌﾞ!!'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ランダム抽選（直近18件重複回避）＆ 空きレーン抽選
+    // =========================================================================
+    function pickRandomUnique(list) {
+      if (!list || list.length === 0) return '';
+      const filtered = list.filter(item => !recentComments.includes(item));
+      const pool = filtered.length > 0 ? filtered : list;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      recentComments.push(chosen);
+      if (recentComments.length > RECENT_HISTORY_LIMIT) {
+        recentComments.shift();
+      }
+      return chosen;
+    }
+
+    function getPhaseAmbientPool() {
+      if (!state.isRunning) return COMMENT_POOLS.idle;
+      const s = state.currentSessionSec;
+      if (s < 180) return COMMENT_POOLS.phase1;
+      if (s < 900) return COMMENT_POOLS.phase2;
+      if (s < 1800) return COMMENT_POOLS.phase3;
+      return COMMENT_POOLS.phase4;
+    }
+
+    function pickRandomLane() {
+      const now = performance.now();
+      const cooldownMs = 1350;
+      const available = [];
+      // レーン0〜1はVIP人間レス専用上部レーンとして温存
+      for (let i = 2; i < LANE_COUNT; i++) {
+        if (now - laneTimestamps[i] >= cooldownMs && i !== lastSelectedLane) {
+          available.push(i);
+        }
+      }
+      if (available.length > 0) {
+        const chosen = available[Math.floor(Math.random() * available.length)];
+        laneTimestamps[chosen] = now;
+        lastSelectedLane = chosen;
+        return chosen;
+      }
+      const fallback = 2 + Math.floor(Math.random() * (LANE_COUNT - 2));
+      laneTimestamps[fallback] = now;
+      lastSelectedLane = fallback;
+      return fallback;
+    }
+
+    function addRes(count = 1) {
+      state.resNumber += count;
+      updateThreadStatus();
+    }
+
+    // =========================================================================
+    // AI弾幕・AA 描画エンジン（速度差による追い越し演出つき）
+    // =========================================================================
+    function spawnDanmaku(text, opts = {}) {
+      const stage = document.getElementById('danmakuStage');
+      if (!stage || !text) return;
+
+      const {
+        tone = 'default',
+        scale = 'md',
+        fixed = false,
+        delay = 0
+      } = opts;
+
+      setTimeout(() => {
+        const node = document.createElement('div');
+        node.textContent = text;
+
+        if (tone === 'gold') node.classList.add('tone-gold');
+        else if (tone === 'red') node.classList.add('tone-red');
+        else if (tone === 'amber') node.classList.add('tone-amber');
+        else if (tone === 'cyan') node.classList.add('tone-cyan');
+        else if (tone === 'emerald') node.classList.add('tone-emerald');
+        else if (tone === 'rainbow') node.classList.add('tone-rainbow');
+        else if (tone === 'subtle') node.style.color = 'rgba(245, 245, 245, 0.54)';
+        else node.style.color = 'rgba(245, 245, 245, 0.86)';
+
+        const isMobile = window.innerWidth < 640;
+        const sizes = {
+          sm: isMobile ? '13px' : '16px',
+          md: isMobile ? '17px' : '22px',
+          lg: isMobile ? '21px' : '28px',
+          xl: isMobile ? '25px' : '34px'
+        };
+        node.style.fontSize = sizes[scale] || sizes.md;
+
+        if (fixed) {
+          node.classList.add('fixed-node');
+          node.style.top = isMobile ? '15%' : '12.5%';
+          stage.appendChild(node);
+          node.addEventListener('animationend', () => node.remove());
+          return;
+        }
+
+        node.classList.add('danmaku-node');
+        const laneIndex = pickRandomLane();
+        const jitter = (Math.random() * 2.0) - 1.0;
+        const topPos = Math.max(18, Math.min(82, 8 + (laneIndex / LANE_COUNT) * 74 + jitter));
+        node.style.top = `${topPos}%`;
+
+        // ゆるやかな速度差（4.9s〜9.1s）で追い越し演出を実現
+        const duration = 4.9 + Math.random() * 4.2;
+        node.style.animationDuration = `${duration.toFixed(2)}s`;
+
+        stage.appendChild(node);
+        node.addEventListener('animationend', () => node.remove());
+      }, delay);
+    }
+
+    function spawnAA(patternKey, topPercent = null, delay = 0) {
+      const stage = document.getElementById('danmakuStage');
+      if (!stage) return;
+      const pattern = AA_PATTERNS[patternKey] || AA_PATTERNS.monaa;
+
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'aa-node font-aa';
+        el.textContent = pattern.lines.join('\n');
+
+        if (pattern.tone === 'gold') el.classList.add('tone-gold');
+        else if (pattern.tone === 'red') el.classList.add('tone-red');
+        else if (pattern.tone === 'amber') el.classList.add('tone-amber');
+        else if (pattern.tone === 'cyan') el.classList.add('tone-cyan');
+        else if (pattern.tone === 'emerald') el.classList.add('tone-emerald');
+        else if (pattern.tone === 'rainbow') el.classList.add('aa-rainbow');
+        else el.style.color = 'rgba(245, 245, 245, 0.88)';
+
+        const isMobile = window.innerWidth < 640;
+        el.style.fontSize = isMobile ? '12px' : '16px';
+        // 時計が下寄りなので上部17%〜34%の広いステージを綺麗に横断
+        const resolvedTop = topPercent !== null ? topPercent : (17 + Math.random() * 17);
+        el.style.top = `${resolvedTop}%`;
+        el.style.animationDuration = isMobile ? '8.4s' : '10.0s';
+
+        stage.appendChild(el);
+        el.addEventListener('animationend', () => el.remove());
+      }, delay);
+    }
+
+    // =========================================================================
+    // 新着リアルレス受信演出（画面端チカッ ＋ 上部VIP優先カプセル ＋ AI一時停止）
+    // =========================================================================
+    function triggerEdgeFlash() {
+      const overlay = document.getElementById('edgeFlashOverlay');
+      if (!overlay) return;
+      overlay.classList.remove('edge-flash-active');
+      void overlay.offsetWidth;
+      overlay.classList.add('edge-flash-active');
+    }
+
+    function spawnVipHumanCapsule(msg) {
+      const stage = document.getElementById('danmakuStage');
+      if (!stage) return;
+
+      // 1. 画面端4辺のマイクロフラッシュ（チカッ）
+      triggerEdgeFlash();
+
+      // 2. AI自動弾幕の発生を2.5秒一時停止して埋もれ防止
+      state.aiPauseUntil = performance.now() + 2500;
+
+      // 3. 上部特等席VIPレーン（スレタイ直下）へ黒カプセル弾幕を流す
+      const capsule = document.createElement('div');
+      capsule.className = 'vip-danmaku-node';
+      capsule.style.top = window.innerWidth < 640 ? '13.5%' : '11.5%';
+      capsule.style.animationDuration = '9.0s';
+
+      const senderLabel = msg.fromName
+        ? `${msg.fromName} / ${msg.fromId.slice(0, 6)}`
+        : `ID:${msg.fromId}`;
+      const isDirect = msg.toId && msg.toId !== 'ALL';
+
+      capsule.innerHTML = `
+        <span class="w-2.5 h-2.5 rounded-full rec-dot-active shrink-0"></span>
+        ${isDirect ? '<span class="px-1.5 py-0.5 rounded bg-[#D71921] text-[10px] font-mono-num text-white font-bold">DIRECT</span>' : ''}
+        <span class="font-mono-num text-xs sm:text-sm text-[#F59E0B] font-bold">[${escapeHtml(senderLabel)}]</span>
+        <span class="font-ndot text-base sm:text-xl text-[#F5F5F5] font-bold">${escapeHtml(msg.text)}</span>
+      `;
+
+      stage.appendChild(capsule);
+      capsule.addEventListener('animationend', () => capsule.remove());
+    }
+
+    // =========================================================================
+    // 5問チケット制御
+    // =========================================================================
+    function advanceTicketProgress() {
+      state.ticketProgress += 1;
+      if (state.ticketProgress >= 5) {
+        state.ticketProgress = 0;
+        state.tickets += 1;
+        spawnDanmaku('★ 5問達成！並走メンバーへ送れるレスチケット +1 獲得 ★', {
+          tone: 'amber',
+          scale: 'md',
+          fixed: true
+        });
+      }
+      saveDailyLocal();
+      updateCountersAndIndicators();
+    }
+
+    // =========================================================================
+    // 問題操作（✓ 解いた / ○ 正解 / × 不正解）＆ バッチ採点完了演出
+    // =========================================================================
+    function triggerFestival() {
+      addRes(12);
+      const dock = document.getElementById('controlDock');
+      const pill = document.getElementById('threadPill');
+      if (dock) dock.classList.add('festival-active');
+      if (pill) pill.classList.add('festival-active');
+
+      clearTimeout(state.festivalTimeout);
+      state.festivalTimeout = setTimeout(() => {
+        if (dock) dock.classList.remove('festival-active');
+        if (pill) pill.classList.remove('festival-active');
+      }, 4400);
+
+      spawnDanmaku('★ 祭りだワッショイ！！スレ住民総出でお祝い中 ★', { tone: 'gold', scale: 'lg', fixed: true });
+      spawnAA('wasshoi', 18, 90);
+      ['ｷﾀ━━━━━━(ﾟ∀ﾟ)━━━━━━ !!!!!', '祭りだワッショイ！！', '888888888888', 'うおおおおおおお！！'].forEach((t, i) => {
+        spawnDanmaku(t, { tone: 'rainbow', scale: 'lg', delay: i * 130 });
+      });
+    }
+
+    function triggerBatchComplete(total, ok) {
+      addRes(5);
+      const rate = total > 0 ? Math.round((ok / total) * 100) : 100;
+      spawnDanmaku(`★ まとめて丸つけ完了！（${total}問中 ${ok}問正解 / ${rate}%） ★`, {
+        tone: rate >= 80 ? 'gold' : 'emerald',
+        scale: 'lg',
+        fixed: true
+      });
+      spawnAA('saitenKanryo', 19, 150);
+      spawnDanmaku(rate >= 80 ? '高正答率キタコレ！！88888888' : 'まとめて採点乙！復習で完璧になるぞ', {
+        tone: rate >= 80 ? 'gold' : 'cyan',
+        scale: 'md',
+        delay: 240
+      });
+    }
+
+    function onSolvedPress() {
+      if (state.pendingCount === 0) {
+        state.batchStartSize = 0;
+        state.batchOkCount = 0;
+      }
+      state.pendingCount += 1;
+      state.batchStartSize += 1;
+      state.solvedSession += 1;
+      state.solvedToday += 1;
+
+      addRes(2);
+      advanceTicketProgress();
+      syncMyUserToFirebase();
+
+      const pool = state.currentSessionSec < 300 ? COMMENT_POOLS.solveEarly : COMMENT_POOLS.solveMidLate;
+      spawnDanmaku(pickRandomUnique(pool), { tone: 'amber', scale: 'md' });
+    }
+
+    function onCorrectPress() {
+      let finishedBatch = false;
+      let batchTotal = 0;
+      let batchOk = 0;
+
+      if (state.pendingCount > 0) {
+        // バッチ採点モード：未採点プールを1消費（チケット二重カウント防止）
+        state.pendingCount -= 1;
+        state.batchOkCount += 1;
+        if (state.pendingCount === 0 && state.batchStartSize >= 1) {
+          finishedBatch = true;
+          batchTotal = state.batchStartSize;
+          batchOk = state.batchOkCount;
+          state.batchStartSize = 0;
+          state.batchOkCount = 0;
+        }
+      } else {
+        // 即時採点モード：解いた数とチケット進捗を直接加算
+        state.solvedSession += 1;
+        state.solvedToday += 1;
+        advanceTicketProgress();
+      }
+
+      state.okCount += 1;
+      state.streak += 1;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+      addRes(3);
+      saveDailyLocal();
+      updateCountersAndIndicators();
+      syncMyUserToFirebase();
+
+      if (finishedBatch && batchTotal >= 2) {
+        triggerBatchComplete(batchTotal, batchOk);
+        return;
+      }
+
+      if (Math.random() < 0.075) {
+        triggerFestival();
+        return;
+      }
+
+      const burst = state.streak >= 5 ? 4 : 3;
+      for (let i = 0; i < burst; i++) {
+        spawnDanmaku(pickRandomUnique(COMMENT_POOLS.correct), {
+          tone: i === 0 && state.streak >= 3 ? 'gold' : i === 1 ? 'cyan' : 'default',
+          scale: i === 0 ? 'lg' : 'md',
+          delay: i * 110
+        });
+      }
+
+      if (state.streak === 3) spawnAA('giko', null, 180);
+      else if (state.streak === 5) spawnAA('yaruo', null, 200);
+      else if (state.streak === 7) spawnAA('kitaLine', 22, 160);
+      else if (state.okCount > 0 && state.okCount % 10 === 0 && !state.triggeredOkMilestones.has(state.okCount)) {
+        state.triggeredOkMilestones.add(state.okCount);
+        spawnAA('monaa', null, 240);
+      }
+    }
+
+    function onIncorrectPress() {
+      let finishedBatch = false;
+      let batchTotal = 0;
+      let batchOk = 0;
+
+      if (state.pendingCount > 0) {
+        state.pendingCount -= 1;
+        if (state.pendingCount === 0 && state.batchStartSize >= 1) {
+          finishedBatch = true;
+          batchTotal = state.batchStartSize;
+          batchOk = state.batchOkCount;
+          state.batchStartSize = 0;
+          state.batchOkCount = 0;
+        }
+      } else {
+        state.solvedSession += 1;
+        state.solvedToday += 1;
+        advanceTicketProgress();
+      }
+
+      state.ngCount += 1;
+      state.streak = 0;
+
+      addRes(1);
+      saveDailyLocal();
+      updateCountersAndIndicators();
+      syncMyUserToFirebase();
+
+      if (finishedBatch && batchTotal >= 2) {
+        triggerBatchComplete(batchTotal, batchOk);
+        return;
+      }
+
+      const pool = state.currentSessionSec < 300 ? COMMENT_POOLS.wrongEarly : COMMENT_POOLS.wrongLater;
+      spawnDanmaku(pickRandomUnique(pool), { tone: 'default', scale: 'md' });
+      if (Math.random() < 0.34) {
+        spawnAA(Math.random() < 0.65 ? 'shobon' : 'shii', null, 180);
+      }
+    }
+
+    function onBackgroundTap(clientX, clientY) {
+      addRes(2);
+      const ring = document.createElement('div');
+      ring.className = 'ripple-ring';
+      ring.style.left = `${clientX}px`;
+      ring.style.top = `${clientY}px`;
+      document.body.appendChild(ring);
+      ring.addEventListener('animationend', () => ring.remove());
+
+      for (let i = 0; i < 3; i++) {
+        spawnDanmaku(pickRandomUnique(COMMENT_POOLS.tap), {
+          tone: i === 0 ? 'cyan' : i === 1 ? 'gold' : 'subtle',
+          scale: i === 0 ? 'lg' : 'md',
+          delay: i * 130
+        });
+      }
+      if (Math.random() < 0.25) {
+        spawnAA(Math.random() < 0.5 ? 'ocha' : 'ouenSquad', null, 200);
+      }
+    }
+
+    // =========================================================================
+    // 節目時報チェック（10分 / 30分 / 60分）
+    // =========================================================================
+    function checkTimeSignals() {
+      const sec = state.currentSessionSec;
+      const milestones = [
+        { sec: 600,  label: '【定期】>>1が10分突破した模様！完全に軌道に乗ったお', aa: 'shakiinLine' },
+        { sec: 1800, label: '【定期】>>1が30分突破した模様！休憩と水分補給も忘れずにな', aa: 'ocha' },
+        { sec: 3600, label: '【定期】>>1が60分突破！！伝説の長時間プレイヤー認定', aa: 'legend' }
+      ];
+
+      for (const m of milestones) {
+        if (sec >= m.sec && !state.triggeredTimeSignals.has(m.sec)) {
+          state.triggeredTimeSignals.add(m.sec);
+          addRes(8);
+          const titleEl = document.getElementById('threadTitle');
+          if (titleEl) titleEl.textContent = m.label;
+          spawnDanmaku(m.label, { tone: 'gold', scale: 'lg', fixed: true });
+          spawnAA(m.aa, 20, 180);
+        }
+      }
+    }
+
+    // =========================================================================
+    // タイマー制御（開始 / 一時停止 / 0.8秒長押しリセット）
+    // =========================================================================
+    function togglePlayPause() {
+      state.isRunning = !state.isRunning;
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+      const statusDot = document.getElementById('statusDot');
+      const focusTimer = document.getElementById('focusTimer');
+
+      if (state.isRunning) {
+        state.sessionBaseSec = state.currentSessionSec;
+        state.todayBaseSec = state.todayTotalSec;
+        state.sessionStartedAt = Date.now();
+
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        statusDot.className = 'w-2 h-2 rounded-full rec-dot-active shrink-0';
+        focusTimer.classList.remove('text-zinc-400');
+        focusTimer.classList.add('text-[#F5F5F5]');
+        requestWakeLock();
+        addRes(1);
+
+        spawnDanmaku(
+          state.currentSessionSec === 0
+            ? '勉強スレ立てたお！まずはウォーミングアップだお (｀・ω・´)'
+            : '>>1が帰ってきたぞおおお！！再始動だお',
+          { tone: 'red', scale: 'md' }
+        );
+      } else {
+        state.sessionBaseSec = state.currentSessionSec;
+        state.todayBaseSec = state.todayTotalSec;
+        state.sessionStartedAt = 0;
+
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        statusDot.className = 'w-2 h-2 rounded-full bg-[#F59E0B] shrink-0';
+        focusTimer.classList.remove('text-[#F5F5F5]');
+        focusTimer.classList.add('text-zinc-400');
+        releaseWakeLock();
+        saveDailyLocal();
+
+        spawnDanmaku('いったん休憩タイム！水分補給するお (っ´ω`c)', { tone: 'subtle', scale: 'md' });
+      }
+
+      updateThreadStatus();
+      syncMyUserToFirebase();
+      renderPeerList();
+    }
+
+    function resetSession() {
+      state.isRunning = false;
+      state.currentSessionSec = 0;
+      state.sessionBaseSec = 0;
+      state.sessionStartedAt = 0;
+      state.todayBaseSec = state.todayTotalSec;
+      state.solvedSession = 0;
+      state.pendingCount = 0;
+      state.batchStartSize = 0;
+      state.batchOkCount = 0;
+      state.okCount = 0;
+      state.ngCount = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.resNumber = 1;
+      state.ambientElapsed = 0;
+      state.triggeredTimeSignals.clear();
+      state.triggeredOkMilestones.clear();
+
+      releaseWakeLock();
+      document.getElementById('iconPlay').classList.remove('hidden');
+      document.getElementById('iconPause').classList.add('hidden');
+      document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-zinc-600 shrink-0';
+
+      const focusTimer = document.getElementById('focusTimer');
+      focusTimer.textContent = '00:00';
+      focusTimer.classList.remove('text-[#F5F5F5]');
+      focusTimer.classList.add('text-zinc-400');
+
+      updateCountersAndIndicators();
+      syncMyUserToFirebase();
+      renderPeerList();
+      showToast('セッションをリセットしました（TODAY累計とIDは保持）');
+      spawnDanmaku('新スレ立て直し完了！TODAY累計時間はそのまま継続中だお', { tone: 'subtle', scale: 'sm' });
+    }
+
+    function setupHoldToReset() {
+      const btn = document.getElementById('resetBtn');
+      const circle = document.getElementById('resetProgressCircle');
+      const circumference = 100.53;
+      const holdDuration = 800;
+      let holdStart = 0;
+      let rafId = null;
+
+      function cancelHold() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        holdStart = 0;
+        if (circle) circle.style.strokeDashoffset = circumference;
+      }
+
+      function tickHold(now) {
+        if (!holdStart) return;
+        const progress = Math.min((now - holdStart) / holdDuration, 1);
+        if (circle) circle.style.strokeDashoffset = circumference * (1 - progress);
+        if (progress >= 1) {
+          cancelHold();
+          resetSession();
+        } else {
+          rafId = requestAnimationFrame(tickHold);
+        }
+      }
+
+      btn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        holdStart = performance.now();
+        rafId = requestAnimationFrame(tickHold);
+      });
+      btn.addEventListener('pointerup', (e) => { e.stopPropagation(); cancelHold(); });
+      btn.addEventListener('pointerleave', cancelHold);
+      btn.addEventListener('pointercancel', cancelHold);
+      btn.addEventListener('click', (e) => e.stopPropagation());
+    }
+
+    // =========================================================================
+    // UI レンダリング（プロフィール・スレタイ・ステータスピル・ピア・ログ）
+    // =========================================================================
+    function updateProfileUI() {
+      const badge = document.getElementById('myIdBadgeText');
+      const modalId = document.getElementById('modalUserIdDisplay');
+      const nickInput = document.getElementById('nicknameInput');
+
+      const label = state.myName ? `${state.myName} (${state.myId.slice(0, 4)})` : `ID:${state.myId}`;
+      if (badge) badge.textContent = label;
+      if (modalId) modalId.textContent = `ID:${state.myId}`;
+      if (nickInput) nickInput.value = state.myName;
+    }
+
+    function updateConnectionStatusUI() {
+      const headerDot = document.getElementById('headerConnDot');
+      const fbDot = document.getElementById('fbStatusDot');
+      const fbText = document.getElementById('fbStatusText');
+      const errBanner = document.getElementById('fbErrorBanner');
+
+      if (state.isConnected && !state.fbError) {
+        if (headerDot) headerDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
+        if (fbDot) fbDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        if (fbText) {
+          fbText.textContent = 'LIVE';
+          fbText.className = 'text-emerald-300 font-bold';
+        }
+      } else {
+        if (headerDot) headerDot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0';
+        if (fbDot) fbDot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-500';
+        if (fbText) {
+          fbText.textContent = 'OFFLINE';
+          fbText.className = 'text-zinc-400';
+        }
+      }
+
+      if (errBanner) {
+        if (state.fbError) {
+          errBanner.textContent = state.fbError;
+          errBanner.classList.remove('hidden');
+        } else {
+          errBanner.classList.add('hidden');
+        }
+      }
+    }
+
+    function updateThreadStatus() {
+      const countEl = document.getElementById('threadCount');
+      const titleEl = document.getElementById('threadTitle');
+      if (!countEl || !titleEl) return;
+
+      countEl.textContent = `[${Math.min(state.resNumber, 1000)}]`;
+
+      const score =
+        (state.solvedSession * 1.2) +
+        (state.okCount * 2) +
+        (state.bestStreak * 1.5) +
+        Math.floor(state.currentSessionSec / 28) +
+        (state.isRunning ? 1 : 0);
+
+      let chosen = THREAD_STAGES[0].title;
+      for (const stage of THREAD_STAGES) {
+        if (score >= stage.minScore) chosen = stage.title;
+        else break;
+      }
+      titleEl.textContent = chosen;
+    }
+
+    function updateCountersAndIndicators() {
+      const totalGraded = state.okCount + state.ngCount;
+      const rateStr = totalGraded === 0 ? '--%' : `${Math.round((state.okCount / totalGraded) * 100)}%`;
+
+      document.getElementById('solvedCount').textContent = String(state.solvedSession);
+      document.getElementById('okCount').textContent = String(state.okCount);
+      document.getElementById('ngCount').textContent = String(state.ngCount);
+      document.getElementById('rateValue').textContent = rateStr;
+      document.getElementById('todayTotalValue').textContent = formatHM(state.todayTotalSec);
+
+      // 5問チケット進捗ドット（下部ピル ＆ ドロワー内）
+      const bottomDots = document.getElementById('ticketMeterDots')?.children;
+      const drawerDots = document.getElementById('drawerTicketDots')?.children;
+      for (let i = 0; i < 5; i++) {
+        const isLit = i < state.ticketProgress;
+        if (bottomDots && bottomDots[i]) {
+          bottomDots[i].className = isLit
+            ? 'w-2 h-2 rounded-full bg-[#F5F5F5] shadow-[0_0_6px_rgba(255,255,255,0.65)] transition-all duration-300'
+            : 'w-2 h-2 rounded-full bg-white/15 transition-all duration-300';
+        }
+        if (drawerDots && drawerDots[i]) {
+          drawerDots[i].className = isLit
+            ? 'w-2.5 h-2.5 rounded-full bg-[#F59E0B] shadow-[0_0_6px_#F59E0B] transition-all duration-300'
+            : 'w-2.5 h-2.5 rounded-full bg-white/15 transition-all duration-300';
+        }
+      }
+
+      // 下部ピル：チケット保有バッジ（✉ N：>0のとき点灯）
+      const ticketBadge = document.getElementById('statusTicketBadge');
+      const ticketCountEl = document.getElementById('statusTicketCount');
+      if (ticketBadge && ticketCountEl) {
+        ticketCountEl.textContent = String(state.tickets);
+        if (state.tickets > 0) {
+          ticketBadge.classList.remove('hidden');
+          ticketBadge.classList.add('flex');
+          ticketBadge.className = `flex items-center gap-1 font-mono-num text-xs sm:text-sm font-bold ${
+            state.tickets >= 3 ? 'text-[#D71921]' : 'text-[#F59E0B]'
+          }`;
+        } else {
+          ticketBadge.classList.add('hidden');
+          ticketBadge.classList.remove('flex');
+        }
+      }
+
+      // 下部ピル：未採点バッジ（✓ N：>0のときアンバー点灯）
+      const pendingBadge = document.getElementById('pendingBadge');
+      const pendingValue = document.getElementById('pendingCountValue');
+      if (pendingBadge && pendingValue) {
+        pendingValue.textContent = String(state.pendingCount);
+        if (state.pendingCount > 0) {
+          pendingBadge.classList.remove('hidden');
+          pendingBadge.classList.add('flex');
+        } else {
+          pendingBadge.classList.add('hidden');
+          pendingBadge.classList.remove('flex');
+        }
+      }
+
+      // ドロワー内チケット＆送信ボタン制御
+      const drawerTicketCount = document.getElementById('drawerTicketCount');
+      const drawerStatus = document.getElementById('drawerTicketStatusText');
+      const sendBtn = document.getElementById('sendPeerMsgBtn');
+      const lockHint = document.getElementById('ticketLockHint');
+      const remaining = 5 - state.ticketProgress;
+
+      if (drawerTicketCount) drawerTicketCount.textContent = `✉ ${state.tickets}`;
+      if (drawerStatus) drawerStatus.textContent = `あと${remaining}問で +1`;
+
+      if (sendBtn && lockHint) {
+        const canSend = state.tickets >= 1;
+        sendBtn.disabled = !canSend;
+        lockHint.textContent = canSend
+          ? `送信可能（残りチケット: ${state.tickets}枚 / 送信で1枚消費）`
+          : `あと${remaining}問で送信可`;
+        lockHint.className = canSend
+          ? 'mt-1.5 text-[11px] font-ndot text-[#F59E0B]'
+          : 'mt-1.5 text-[11px] font-ndot text-zinc-500';
+      }
+
+      updateThreadStatus();
+    }
+
+    // =========================================================================
+    // 並走ピアのライブ秒数計算 ＆ 3段階ソート（勉強中 → オンライン待機 → オフライン残留）
+    // =========================================================================
+    function computePeerView(peer) {
+      const now = Date.now();
+      const isSelf = peer.id === state.myId;
+      const lastUpdated = typeof peer.lastUpdated === 'number' ? peer.lastUpdated : 0;
+      const isFresh = lastUpdated > 0 ? (now - lastUpdated) <= STALE_OFFLINE_MS : true;
+      const isLiveOnline = isSelf ? state.isConnected : (Boolean(peer.online) && isFresh);
+      const isStudying = isSelf ? state.isRunning : (isLiveOnline && Boolean(peer.studying));
+
+      let liveSessionSec = Number(peer.currentSessionSec) || 0;
+      let liveTodaySec = (peer.todayKey === state.todayKey) ? (Number(peer.todayTotalSec) || 0) : 0;
+
+      if (isSelf) {
+        liveSessionSec = state.currentSessionSec;
+        liveTodaySec = state.todayTotalSec;
+      } else if (isStudying && typeof peer.sessionStartedAt === 'number' && peer.sessionStartedAt > 0) {
+        const delta = Math.max(0, Math.min(43200, Math.floor((now - peer.sessionStartedAt) / 1000)));
+        const baseSession = Number(peer.sessionBaseSec) || 0;
+        liveSessionSec = Math.max(liveSessionSec, baseSession + delta);
+        if (peer.todayKey === state.todayKey) {
+          const addedSinceSync = Math.max(0, liveSessionSec - (Number(peer.currentSessionSec) || 0));
+          liveTodaySec = (Number(peer.todayTotalSec) || 0) + addedSinceSync;
+        }
+      }
+
+      // ソート優先度: 0=勉強中, 1=オンライン待機, 2=オフライン
+      const rank = isStudying ? 0 : (isLiveOnline ? 1 : 2);
+
+      return {
+        id: peer.id,
+        name: peer.name || '',
+        isSelf,
+        isLiveOnline,
+        isStudying,
+        rank,
+        liveSessionSec,
+        liveTodaySec,
+        solvedToday: (peer.todayKey === state.todayKey) ? (Number(peer.solvedToday) || 0) : 0
+      };
+    }
+
+    function updateSelectedTargetUI() {
+      const labelEl = document.getElementById('selectedPeerLabel');
+      const allBtn = document.getElementById('selectAllTargetBtn');
+      const allCheck = document.getElementById('allTargetCheck');
+
+      if (state.selectedTargetId === 'ALL') {
+        if (labelEl) labelEl.textContent = 'ALL';
+        if (allBtn) allBtn.className = 'nothing-btn mt-3 w-full flex items-center justify-between px-3.5 py-2 rounded-2xl border border-[#D71921] bg-[#D71921]/10 text-xs font-mono-num text-white';
+        if (allCheck) allCheck.classList.remove('hidden');
+      } else {
+        const target = state.peersMap[state.selectedTargetId];
+        const targetName = target ? (target.name ? `${target.name} (${target.id.slice(0, 4)})` : `ID:${target.id}`) : `ID:${state.selectedTargetId}`;
+        if (labelEl) labelEl.textContent = targetName;
+        if (allBtn) allBtn.className = 'nothing-btn mt-3 w-full flex items-center justify-between px-3.5 py-2 rounded-2xl border border-white/15 bg-white/[0.03] hover:border-white/35 text-xs font-mono-num text-zinc-300';
+        if (allCheck) allCheck.classList.add('hidden');
+      }
+    }
+
+    function renderPeerList() {
+      const container = document.getElementById('peerListContainer');
+      const countEl = document.getElementById('studyingPeerCount');
+      const dotEl = document.getElementById('peerStudyingDot');
+
+      // 自分の最新レコードを含めた全ユーザー一覧を生成
+      const merged = { ...state.peersMap };
+      merged[state.myId] = {
+        id: state.myId,
+        name: state.myName,
+        online: state.isConnected,
+        studying: state.isRunning,
+        currentSessionSec: state.currentSessionSec,
+        todayTotalSec: state.todayTotalSec,
+        todayKey: state.todayKey,
+        solvedToday: state.solvedToday,
+        lastUpdated: Date.now()
+      };
+
+      const views = Object.values(merged)
+        .filter(u => u && u.id)
+        .map(computePeerView)
+        .sort((a, b) => {
+          if (a.rank !== b.rank) return a.rank - b.rank;
+          if (a.isStudying && b.isStudying) return b.liveSessionSec - a.liveSessionSec;
+          return b.liveTodaySec - a.liveTodaySec;
+        });
+
+      const studyingCount = views.filter(v => v.isStudying).length;
+      if (countEl) countEl.textContent = String(studyingCount);
+      if (dotEl) {
+        dotEl.className = studyingCount > 0
+          ? 'w-2 h-2 rounded-full rec-dot-active'
+          : 'w-2 h-2 rounded-full bg-zinc-500';
+      }
+
+      if (!container) return;
+
+      if (views.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center font-ndot text-xs text-zinc-500">
+            接続中の並走メンバーを読み込み中...
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = views.map(v => {
+        const displayName = v.name
+          ? `${v.name} (${v.id.slice(0, 4)})`
+          : `ID:${v.id}`;
+        const isSelected = !v.isSelf && state.selectedTargetId === v.id;
+
+        const dotClass = v.isStudying
+          ? 'w-2 h-2 rounded-full rec-dot-active shrink-0'
+          : (v.isLiveOnline
+              ? 'w-2 h-2 rounded-full bg-white/45 shrink-0'
+              : 'w-2 h-2 rounded-full bg-zinc-700 shrink-0');
+
+        const cardStyle = v.isSelf
+          ? 'border-white/25 bg-white/[0.06] cursor-default'
+          : isSelected
+            ? 'border-[#D71921] bg-[#D71921]/12'
+            : v.isLiveOnline
+              ? 'border-white/12 bg-white/[0.03] hover:border-white/35'
+              : 'border-white/[0.07] bg-white/[0.015] opacity-55 hover:opacity-85 hover:border-white/25';
+
+        const statusRight = v.isStudying
+          ? `<span class="text-[#F5F5F5] font-bold">${formatClockSession(v.liveSessionSec)}</span>`
+          : (v.isLiveOnline
+              ? '<span class="text-zinc-400">IDLE</span>'
+              : '<span class="text-zinc-500">OFFLINE</span>');
+
+        const tag = v.isSelf ? 'div' : 'button';
+        const btnAttr = v.isSelf ? '' : `type="button" data-peer-id="${escapeHtml(v.id)}"`;
+
+        return `
+          <${tag} ${btnAttr}
+            class="${v.isSelf ? '' : 'peer-select-card'} w-full text-left p-3 rounded-2xl border transition-all ${cardStyle}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="${dotClass}"></span>
+                <span class="font-ndot text-xs ${v.isLiveOnline || v.isSelf ? 'text-white' : 'text-zinc-400'} truncate">
+                  ${escapeHtml(displayName)}
+                </span>
+                ${v.isSelf ? '<span class="px-1.5 py-0.5 rounded bg-white/10 font-mono-num text-[9px] text-zinc-300 shrink-0">YOU</span>' : ''}
+              </div>
+              <span class="font-mono-num text-[11px] shrink-0">${statusRight}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-mono-num text-zinc-400 pl-4">
+              <span>TODAY ${formatHM(v.liveTodaySec)}</span>
+              <span>✓ ${v.solvedToday}</span>
+            </div>
+          </${tag}>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.peer-select-card').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const pid = btn.getAttribute('data-peer-id');
+          if (!pid || pid === state.myId) return;
+          state.selectedTargetId = (state.selectedTargetId === pid) ? 'ALL' : pid;
+          updateSelectedTargetUI();
+          renderPeerList();
+        });
+      });
+
+      updateSelectedTargetUI();
+    }
+
+    function renderMyLogList() {
+      const container = document.getElementById('myLogListContainer');
+      if (!container) return;
+
+      if (state.myLogs.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center font-ndot text-xs text-zinc-500 leading-relaxed">
+            まだリアルレスの履歴はありません。<br/>
+            5問解くとチケットが1枚貯まり、<br/>
+            並走仲間へレスを送れます。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.myLogs.map(item => {
+        const isSentByMe = item.fromId === state.myId;
+        const isDirect = item.toId && item.toId !== 'ALL';
+        const senderLabel = item.fromName
+          ? `${item.fromName} (${item.fromId.slice(0, 4)})`
+          : `ID:${item.fromId}`;
+        const targetLabel = isDirect
+          ? (item.toName ? `${item.toName} (${item.toId.slice(0, 4)})` : `ID:${item.toId}`)
+          : 'ALL';
+
+        return `
+          <div class="p-3 rounded-2xl border ${isSentByMe ? 'border-white/15 bg-white/[0.03]' : 'border-white/30 bg-white/[0.07]'}">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-mono-num mb-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                  isDirect ? 'bg-[#D71921] text-white' : 'bg-white/15 text-zinc-200'
+                }">${isDirect ? 'DIRECT' : 'ALL'}</span>
+                ${isSentByMe ? '<span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 shrink-0">SENT</span>' : ''}
+                <span class="${isSentByMe ? 'text-zinc-400' : 'text-[#F59E0B] font-bold'} truncate">
+                  ${isSentByMe ? `→ ${escapeHtml(targetLabel)}` : escapeHtml(senderLabel)}
+                </span>
+              </div>
+              <span class="text-zinc-500 shrink-0">${escapeHtml(formatTimeHHMM(item.createdAt))}</span>
+            </div>
+            <div class="font-ndot text-xs sm:text-sm text-[#F5F5F5] break-words leading-snug">
+              ${escapeHtml(item.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // Firebase Realtime Database 接続・プレゼンス同期・リアルタイムメッセージ購読
+    // =========================================================================
+    function buildMyUserPayload() {
+      return {
+        id: state.myId,
+        name: state.myName,
+        online: true,
+        studying: state.isRunning,
+        currentSessionSec: state.currentSessionSec,
+        sessionBaseSec: state.sessionBaseSec,
+        sessionStartedAt: state.isRunning ? state.sessionStartedAt : 0,
+        todayTotalSec: state.todayTotalSec,
+        todayKey: state.todayKey,
+        solvedToday: state.solvedToday,
+        lastUpdated: serverTimestamp()
+      };
+    }
+
+    function syncMyUserToFirebase() {
+      if (!state.db || !state.myId) return;
+      try {
+        const userRef = ref(state.db, `users/${state.myId}`);
+        update(userRef, buildMyUserPayload()).catch((err) => {
+          handleFirebaseError(err);
+        });
+      } catch (err) {
+        handleFirebaseError(err);
+      }
+    }
+
+    function handleFirebaseError(err) {
+      const code = err?.code || '';
+      if (code.includes('PERMISSION_DENIED') || String(err?.message || '').toLowerCase().includes('permission')) {
+        state.fbError = 'Firebase権限エラー：Databaseの「ルール」期限を確認してください（ローカル勉強機能は継続中）';
+      } else {
+        state.fbError = '同期一時停止中（ローカル保存は継続しています）';
+      }
+      updateConnectionStatusUI();
+    }
+
+    function initFirebase() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        state.db = getDatabase(app);
+
+        // 1. 接続ステータス ＆ onDisconnect プレゼンス登録
+        const connectedRef = ref(state.db, '.info/connected');
+        onValue(connectedRef, (snap) => {
+          const connected = snap.val() === true;
+          state.isConnected = connected;
+          if (connected) {
+            state.fbError = '';
+            const myRef = ref(state.db, `users/${state.myId}`);
+            onDisconnect(myRef).update({
+              online: false,
+              studying: false,
+              lastUpdated: serverTimestamp()
+            }).then(() => {
+              set(myRef, buildMyUserPayload()).catch(handleFirebaseError);
+            }).catch(handleFirebaseError);
+          }
+          updateConnectionStatusUI();
+          renderPeerList();
+        }, (err) => {
+          handleFirebaseError(err);
+        });
+
+        // 2. 全並走ユーザー購読（オフラインも残す）
+        const usersRef = ref(state.db, 'users');
+        onValue(usersRef, (snap) => {
+          state.peersMap = snap.val() || {};
+          state.fbError = '';
+          updateConnectionStatusUI();
+          renderPeerList();
+        }, (err) => {
+          handleFirebaseError(err);
+        });
+
+        // 3. リアルタイムメッセージ購読（直近60件）
+        const messagesQuery = query(ref(state.db, 'messages'), limitToLast(60));
+
+        // 初期同期完了フラグ（ロード直後の既存メッセージ連発フラッシュを防ぐ）
+        setTimeout(() => {
+          state.initialMessagesSynced = true;
+        }, 1800);
+
+        onChildAdded(messagesQuery, (snap) => {
+          const key = snap.key;
+          const msg = snap.val();
+          if (!key || !msg || !msg.text) return;
+
+          const isRelevant =
+            msg.toId === 'ALL' ||
+            msg.toId === state.myId ||
+            msg.fromId === state.myId;
+          if (!isRelevant) return;
+
+          const alreadySeen = state.seenLogKeys.has(key);
+          const createdTs = typeof msg.createdAt === 'number' ? msg.createdAt : Date.now();
+
+          if (!alreadySeen) {
+            state.seenLogKeys.add(key);
+            const logEntry = {
+              fbKey: key,
+              fromId: String(msg.fromId || 'unknown'),
+              fromName: String(msg.fromName || ''),
+              toId: String(msg.toId || 'ALL'),
+              toName: String(msg.toName || ''),
+              text: String(msg.text),
+              dayKey: String(msg.dayKey || state.todayKey),
+              createdAt: createdTs
+            };
+
+            state.myLogs.push(logEntry);
+            state.myLogs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (state.myLogs.length > 80) state.myLogs = state.myLogs.slice(0, 80);
+            saveMyLogsLocal();
+            renderMyLogList();
+
+            // ページ読み込み後に届いた他ユーザーからの新着メッセージのみ VIP演出発火
+            const isFreshLiveArrival =
+              state.initialMessagesSynced || createdTs >= (state.bootTimestamp - 5000);
+
+            if (msg.fromId !== state.myId && isFreshLiveArrival) {
+              spawnVipHumanCapsule(logEntry);
+
+              const logDrawer = document.getElementById('logDrawer');
+              if (logDrawer && logDrawer.classList.contains('translate-x-full')) {
+                state.unreadLogs += 1;
+                const badge = document.getElementById('unreadLogBadge');
+                if (badge) badge.classList.remove('hidden');
+              }
+            }
+          }
+        }, (err) => {
+          handleFirebaseError(err);
+        });
+
+        // 4. 軽量15秒ハートビート（オンライン維持＆累計時間同期）
+        setInterval(() => {
+          if (state.isConnected) {
+            syncMyUserToFirebase();
+          }
+        }, 15000);
+
+      } catch (err) {
+        handleFirebaseError(err);
+      }
+    }
+
+    // =========================================================================
+    // レス送信処理（チケット1枚消費 → Firebase messages/ へ push）
+    // =========================================================================
+    async function sendPeerMessage() {
+      const input = document.getElementById('peerMsgInput');
+      const text = (input?.value || '').trim().slice(0, 24);
+      if (!text) return;
+      if (state.tickets < 1) {
+        showToast(`あと${5 - state.ticketProgress}問解くと送信できます`, true);
+        return;
+      }
+      if (!state.db || !state.isConnected) {
+        showToast('オフラインのため送信できません', true);
+        return;
+      }
+
+      const targetId = state.selectedTargetId || 'ALL';
+      const targetUser = targetId !== 'ALL' ? state.peersMap[targetId] : null;
+      const targetName = targetUser ? (targetUser.name || '') : '';
+
+      try {
+        const msgRef = ref(state.db, 'messages');
+        await push(msgRef, {
+          fromId: state.myId,
+          fromName: state.myName,
+          toId: targetId,
+          toName: targetName,
+          text,
+          dayKey: state.todayKey,
+          createdAt: serverTimestamp()
+        });
+
+        state.tickets = Math.max(0, state.tickets - 1);
+        saveDailyLocal();
+        updateCountersAndIndicators();
+
+        input.value = '';
+        document.getElementById('charCounter').textContent = '0/24';
+        const label = targetId === 'ALL' ? 'ALL' : (targetName || `ID:${targetId}`);
+        showToast(`${label} へレスを送信しました`);
+      } catch (err) {
+        handleFirebaseError(err);
+        showToast('送信に失敗しました（Firebaseルールを確認してください）', true);
+      }
+    }
+
+    // =========================================================================
+    // メイン時計・タイマー・弾幕ループ
+    // =========================================================================
+    function updateClockUI() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const week = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][now.getDay()];
+
+      document.getElementById('dateText').textContent = `${yyyy}.${mm}.${dd} ${week}`;
+      document.getElementById('clockMain').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('clockSec').textContent = String(now.getSeconds()).padStart(2, '0');
+    }
+
+    function mainLoop(timestamp) {
+      if (!state.lastTickTs) state.lastTickTs = timestamp;
+      const deltaMs = timestamp - state.lastTickTs;
+
+      if (deltaMs >= 1000) {
+        const steps = Math.floor(deltaMs / 1000);
+        state.lastTickTs += steps * 1000;
+
+        updateClockUI();
+
+        // 朝4:00 日付切り替えチェック
+        const latestDayKey = getStudyDayKey();
+        if (latestDayKey !== state.todayKey) {
+          state.todayKey = latestDayKey;
+          state.todayTotalSec = 0;
+          state.todayBaseSec = 0;
+          state.solvedToday = 0;
+          saveDailyLocal();
+          syncMyUserToFirebase();
+          updateCountersAndIndicators();
+        }
+
+        // 自分の勉強時間加算（Date.nowベースでバックグラウンド復帰時もズレなし）
+        if (state.isRunning && state.sessionStartedAt > 0) {
+          const activeDelta = Math.max(0, Math.floor((Date.now() - state.sessionStartedAt) / 1000));
+          state.currentSessionSec = state.sessionBaseSec + activeDelta;
+          state.todayTotalSec = state.todayBaseSec + activeDelta;
+
+          document.getElementById('focusTimer').textContent = formatClockSession(state.currentSessionSec);
+          document.getElementById('todayTotalValue').textContent = formatHM(state.todayTotalSec);
+
+          checkTimeSignals();
+          if (state.currentSessionSec % 10 === 0) saveDailyLocal();
+          if (state.currentSessionSec % 20 === 0) updateThreadStatus();
+        }
+
+        // PEERドロワーが開いている間は並走メンバーの稼働秒数を毎秒ライブ更新
+        const peerDrawer = document.getElementById('peerDrawer');
+        if (peerDrawer && !peerDrawer.classList.contains('translate-x-full')) {
+          renderPeerList();
+        }
+      }
+
+      // AI定期弾幕（VIP人間レス表示中の一時停止中は生成を待機）
+      if (state.isRunning && performance.now() >= state.aiPauseUntil) {
+        state.ambientElapsed += 16.6;
+        if (state.ambientElapsed >= state.nextAmbientDelay) {
+          state.ambientElapsed = 0;
+          state.nextAmbientDelay = 2100 + Math.random() * 2400;
+          addRes(1);
+          const pool = getPhaseAmbientPool();
+          spawnDanmaku(pickRandomUnique(pool), {
+            tone: Math.random() < 0.16 ? 'cyan' : 'default',
+            scale: 'md'
+          });
+        }
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // =========================================================================
+    // クリップボードコピー（iFrame/iPad Safari安全な execCommand 優先）
+    // =========================================================================
+    function copyIdToClipboard() {
+      const text = state.myId;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {}
+      temp.remove();
+
+      if (copied) {
+        showToast(`ID:${text} をコピーしました`);
+      } else {
+        showToast(`ID:${text}`);
+      }
+    }
+
+    // =========================================================================
+    // UI イベント初期化
+    // =========================================================================
+    function setupUIEvents() {
+      const peerDrawer = document.getElementById('peerDrawer');
+      const logDrawer = document.getElementById('logDrawer');
+      const profileModal = document.getElementById('profileModal');
+
+      function closeDrawers() {
+        peerDrawer.classList.add('translate-x-full');
+        logDrawer.classList.add('translate-x-full');
+      }
+
+      // PEERドロワー開閉
+      document.getElementById('togglePeerBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isClosed = peerDrawer.classList.contains('translate-x-full');
+        closeDrawers();
+        if (isClosed) {
+          renderPeerList();
+          updateCountersAndIndicators();
+          peerDrawer.classList.remove('translate-x-full');
+        }
+      });
+
+      document.getElementById('closePeerDrawerBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        peerDrawer.classList.add('translate-x-full');
+      });
+
+      document.getElementById('selectAllTargetBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.selectedTargetId = 'ALL';
+        updateSelectedTargetUI();
+        renderPeerList();
+      });
+
+      // LOGドロワー開閉
+      document.getElementById('toggleLogBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isClosed = logDrawer.classList.contains('translate-x-full');
+        closeDrawers();
+        if (isClosed) {
+          state.unreadLogs = 0;
+          document.getElementById('unreadLogBadge').classList.add('hidden');
+          renderMyLogList();
+          logDrawer.classList.remove('translate-x-full');
+        }
+      });
+
+      document.getElementById('closeLogDrawerBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        logDrawer.classList.add('translate-x-full');
+      });
+
+      document.getElementById('clearLogBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.myLogs = [];
+        saveMyLogsLocal();
+        renderMyLogList();
+        showToast('ローカルのログ表示をクリアしました');
+      });
+
+      // プロフィール設定モーダル
+      document.getElementById('profileBadgeBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        updateProfileUI();
+        profileModal.classList.remove('hidden');
+        profileModal.classList.add('flex');
+      });
+
+      document.getElementById('closeProfileModalBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        profileModal.classList.add('hidden');
+        profileModal.classList.remove('flex');
+      });
+
+      document.getElementById('copyIdBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyIdToClipboard();
+      });
+
+      document.getElementById('skipProfileBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.myName = '';
+        saveProfileLocal();
+        updateProfileUI();
+        syncMyUserToFirebase();
+        renderPeerList();
+        profileModal.classList.add('hidden');
+        profileModal.classList.remove('flex');
+      });
+
+      document.getElementById('saveProfileBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const input = document.getElementById('nicknameInput');
+        state.myName = (input.value || '').trim().slice(0, 10);
+        saveProfileLocal();
+        updateProfileUI();
+        syncMyUserToFirebase();
+        renderPeerList();
+        profileModal.classList.add('hidden');
+        profileModal.classList.remove('flex');
+        showToast('プロフィールを保存しました');
+      });
+
+      // レス入力・プリセット・送信
+      const msgInput = document.getElementById('peerMsgInput');
+      const charCounter = document.getElementById('charCounter');
+
+      msgInput.addEventListener('input', () => {
+        charCounter.textContent = `${msgInput.value.length}/24`;
+      });
+
+      msgInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          sendPeerMessage();
+        }
+      });
+
+      document.querySelectorAll('.preset-res-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const preset = btn.getAttribute('data-preset') || '';
+          msgInput.value = preset;
+          charCounter.textContent = `${preset.length}/24`;
+        });
+      });
+
+      document.getElementById('sendPeerMsgBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        sendPeerMessage();
+      });
+
+      // ドロワー・モーダル内部クリックの伝播防止
+      [peerDrawer, logDrawer, profileModal].forEach(el => {
+        el.addEventListener('click', (e) => e.stopPropagation());
+      });
+
+      // メイン操作ドック
+      document.getElementById('playPauseBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePlayPause();
+      });
+
+      document.getElementById('solvedBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        onSolvedPress();
+      });
+
+      document.getElementById('okBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        onCorrectPress();
+      });
+
+      document.getElementById('ngBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        onIncorrectPress();
+      });
+
+      // 背景タップ（ドロワーが開いていれば閉じて、閉じていれば応援弾幕）
+      document.body.addEventListener('click', (e) => {
+        if (e.target.closest('button') || e.target.closest('aside') || e.target.closest('#profileModal')) return;
+        const peerOpen = !peerDrawer.classList.contains('translate-x-full');
+        const logOpen = !logDrawer.classList.contains('translate-x-full');
+        if (peerOpen || logOpen) {
+          closeDrawers();
+          return;
+        }
+        onBackgroundTap(e.clientX, e.clientY);
+      });
+    }
+
+    // =========================================================================
+    // 起動エントリーポイント
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      updateProfileUI();
+      updateClockUI();
+      updateCountersAndIndicators();
+      renderPeerList();
+      renderMyLogList();
+      setupHoldToReset();
+      setupUIEvents();
+      initFirebase();
+
+      // 初回アクセス時のみ表示名セットアップモーダルを開く
+      if (state.isFirstVisit) {
+        const modal = document.getElementById('profileModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      spawnDanmaku(pickRandomUnique(COMMENT_POOLS.idle), { tone: 'subtle', scale: 'md', delay: 260 });
+      requestAnimationFrame(mainLoop);
+    });
+  </script>
+</body>
+</html>
